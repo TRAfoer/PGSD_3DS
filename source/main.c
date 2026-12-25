@@ -825,6 +825,26 @@ static MenuPanel menu_panel(const App *s)
     return PANEL_WALK;
 }
 
+/* A live match can be waiting for a script, a drink, or the next deal.
+ * Only pick and rule inputs own a separate upper-screen status view. */
+static bool can_wait_hand(const App *s)
+{
+    const StoryFlow *f=&s->story;
+    if (!lower || s->frontend || s->paused || s->hub.mode!=MATCH || !f->table ||
+        f->single || f->preview || entry_pending() || menu_panel(s)!=PANEL_NONE) return false;
+    switch (f->state) {
+    case FLOW_START: case FLOW_PLAY: case FLOW_DISCARD: case FLOW_SHUFFLE:
+    case FLOW_TRICKS: case FLOW_TRICK_END: case FLOW_TRICK_MOVIE: case FLOW_TRICK_REACTION:
+    case FLOW_COIN_SPIN: case FLOW_COIN_RESULT: case FLOW_FIRST_PICK: case FLOW_PICKED:
+    case FLOW_WAIT_CHEER: case FLOW_FAM_FIRST: case FLOW_FAM_SECOND: case FLOW_CHEERS:
+    case FLOW_TO_DRINK: case FLOW_DRINK: case FLOW_JUDGE:
+    case FLOW_RULE_ACCEPT: case FLOW_RULE_YES: case FLOW_RULE_CUT:
+        return true;
+    default:
+        return false;
+    }
+}
+
 static void view_input(App *s,unsigned keys,unsigned ms)
 {
     const StoryFlow *f=&s->story;
@@ -876,6 +896,14 @@ static void view_input(App *s,unsigned keys,unsigned ms)
 
 static unsigned touch_input(App *s,unsigned keys)
 {
+    bool held=(hidKeysHeld()&KEY_L)!=0;
+    if (!(keys&KEY_START) && (held || s->touch.wait_status)) {
+        bool wait=held && can_wait_hand(s) && (s->round.phase!=ROUND_PICK || !can_touch_battle(s));
+        if (battle_wait_input(&s->touch,&s->story,keys,wait)) {
+            if (wait || !held) return 0;
+            keys=KEY_L; // Carry the hold into the picker or proposal without a pending action.
+        }
+    }
     if (!s->paused && story_fam_active(&s->story))
         return battle_fam_input(&s->touch,&s->story,keys);
     if (!s->paused && s->story.state==FLOW_TRICK_MOVIE)
@@ -1232,9 +1260,10 @@ static void lower_draw(App *s)
     bool coin=s->story.state==FLOW_COIN_SPIN || s->story.state==FLOW_COIN_RESULT;
     bool movie=s->story.state==FLOW_TRICK_MOVIE;
     bool fam=story_fam_active(&s->story);
-    play=panel==PANEL_COMIC || panel==PANEL_ITEM || input || (!active && (fam || movie || coin || s->story.cards.drawing || s->story.state==FLOW_FIRST_PICK ||
+    bool wait_hand=s->touch.wait_status && can_wait_hand(s);
+    play=wait_hand || panel==PANEL_COMIC || panel==PANEL_ITEM || input || (!active && (fam || movie || coin || s->story.cards.drawing || s->story.state==FLOW_FIRST_PICK ||
                (lower_battle(s) && !entry_pending() && (s->story.hand || payout))));
-    if (!input && !soul && !fam && !movie && !s->paused) battle_touch_reset(&s->touch);
+    if (!wait_hand && !input && !soul && !fam && !movie && !s->paused) battle_touch_reset(&s->touch);
 #endif
     if (!active && !play && !soul && !walk && !choices && !book && !lower_dirty) return;
     C2D_Flush();
@@ -1276,6 +1305,7 @@ static void lower_draw(App *s)
         else if (panel!=PANEL_WALK)
             battle_interact_draw(panel==PANEL_INSPECT,down && s->menu_touch.down==0);
     }
+    else if (wait_hand) battle_status_hand(&s->touch,&s->story);
     else if (fam) battle_fam_draw(&s->touch,&s->story);
     else if (movie) battle_movie_draw(&s->touch,&s->story);
     else if (coin) battle_coin_draw(&s->story);
@@ -1556,7 +1586,14 @@ static void play(C3D_RenderTarget *left_eye)
         bool winning=match && s.story.state==FLOW_WIN && !s.story.fate && !s.story.ending;
         bool overuse=match && s.story.state==FLOW_PLAY && s.story.glasses_hidden &&
                      original_presentation_state()->drunk_enabled;
-        bool show_score=draw_world && (deal || s.story.preview || winning || overuse) && (!s.paused || menu_below);
+        // Fam proposes the rule before dealing. Expose only the settled
+        // score, leaving the bottle rack, cups and deal timing untouched.
+        bool rule_status=false;
+#ifdef PGSD_BATTLE_TOUCH
+        rule_status=s.story.state==FLOW_RULE && s.touch.rule_status && !s.paused;
+#endif
+        bool show_score=draw_world && (deal || s.story.preview || winning || overuse || rule_status) &&
+                        (!s.paused || menu_below);
         if (show_score) {
             Round score=s.story.state==FLOW_NONE ? s.round : story_board(&s.story);
             /* Keep the same close-up when this drink ends the match. */
@@ -1774,7 +1811,7 @@ static void play(C3D_RenderTarget *left_eye)
                         original_hud_play(&s.round,&s.hub,s.phase_ms,s.status_check,lower_icon);
 #ifdef PGSD_BATTLE_TOUCH
                     if (split && !lower_pause && can_touch_battle(&s))
-                        battle_table_upper(&s.touch,&s.story,s.status_check);
+                        battle_table_upper(&s.touch,&s.story,s.status_check || s.touch.wait_status);
                     if (split && !lower_pause && offer && s.story.challenge && drink_board_light(shelf))
                         battle_draw_bonus(&s.story);
 #endif
@@ -1804,9 +1841,14 @@ static void play(C3D_RenderTarget *left_eye)
                     original_post_noise(s.story.now,state->noise ? 1.f : state->noise_out/200.f);
                 /* END05 and other voice-only scenes wait for input on a fully
                  * faded background. Keep dialogue and choices above that fade. */
+                bool bottom_caption=story_fam_active(&s.story);
+#ifdef PGSD_BATTLE_TOUCH
+                if (lower && !s.paused && !rule_status && s.story.state==FLOW_RULE && battle_hand_detail(&s.touch,&s.story))
+                    bottom_caption=false;
+#endif
                 if (show_hud && s.story.state!=FLOW_RULE_CUT && !s.paused)
                     original_events_draw(s.art_choice,!match && s.story.state!=FLOW_DOOR,lower_choices,
-                                         story_fam_active(&s.story),split && !s.status_check);
+                                         bottom_caption,split && !s.status_check);
                 if (state->death_call || s.story.credits_duration)
                     original_hud_interlude(&s.story);
 #ifdef PGSD_BATTLE_TOUCH

@@ -25,6 +25,15 @@ def main():
         return r['frames'][str(shots[name])]['bottom']
     require(lcd('hand')==lcd('restored') and lcd('cups')==lcd('back')==lcd('returned'),
             'Modal failed to restore original controls')
+    def region(name,box):
+        with Image.open(folder/f"frame_{shots[name]:05d}_bottom.png") as im:
+            return im.crop(box).convert("RGB")
+    title=region('unknown',(60,190,260,207))
+    require(sum(1 for r,g,b in title.getdata() if r<60 and g>180 and b>130)>40,
+            'Missing held card title on status screen')
+    require(lcd('known')==lcd('touch')!=lcd('unknown'),'Empty preview differs for L and touch')
+    empty=region('known',(90,100,230,125)).convert('L')
+    require(sum(v>170 for v in empty.getdata())>50,'Missing empty hand message')
     def top(name):
         with Image.open(folder/f"frame_{shots[name]:05d}_top.png") as im:
             return np.asarray(im.convert('RGB'),dtype=np.int16)

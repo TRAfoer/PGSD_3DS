@@ -8,7 +8,7 @@ def play(touch):
     # drink. Never inject hand contents or bypass the normal draw sequence.
     presses = [*PRESSES[:5], '1450:A:25', '2600:A:25', '4250:A:30',
                '5800:X:28', '6100:A:28', '6200:RIGHT:28', '6300:A:28',
-               '6500:B:28', '6900:START:28', '7000:START:28',
+               '6500:B:28', '6750:L:92', '6785:X:20', '6900:START:28', '7000:START:28',
                '7400:START:30', '7520:X:40']
     taps = ['3900:267:211:25', '5700:48:110:28', '5900:48:110:28',
             '6400:250:110:28', '6600:110:110:28', '6700:250:110:28']
@@ -17,7 +17,7 @@ def play(touch):
     else:
         presses.append('7100:X:28')
     shots = dict(empty=5650, one=5750, denied=5850, undone=5950, two=6350,
-                 cleared=6550, ready=6850, resumed=7060, returned=7250, closing=7620)
+                 cleared=6550, marked=6740, preview=6800, ready=6870, resumed=7060, returned=7250, closing=7620)
     _, report = capture(APP, False, shots=shots, presses=presses, taps=taps,
                         story=dict(seed=1240, souls=0x11))
     events = report['events']
@@ -37,6 +37,7 @@ def play(touch):
     lcd = {name: report['frames'][str(tick)]['bottom'] for name, tick in shots.items()}
     require(lcd['empty'] == lcd['undone'] != lcd['one'] == lcd['denied'],
             'Touch did not toggle cleanly or early confirmation changed the hand')
+    require(lcd['marked']==lcd['ready']!=lcd['preview'], 'L preview changed discard marks')
     require(lcd['two'] != lcd['cleared'] and lcd['ready'] != lcd['returned'],
             'Missing selection feedback or stuck in discard')
     require(not report['memory_faults'] and report['exited'], 'Abnormal guest exit')

@@ -12,12 +12,16 @@
 
 ## 下载并验证发布包
 
-**版本号分两处看。** [3DS v1.0.17](https://github.com/TRAfoer/PGSD_3DS/releases/tag/v1.0.17) 的自解压包使用 **Steam Windows 原版 v1.0.2** 的一组选定文件作为解压钥匙。无需手动输入密码。
+[3DS v1.0.21](https://github.com/TRAfoer/PGSD_3DS/releases/tag/v1.0.21) 支持在对战中按住 **L** 临时查看手牌，松开后恢复原界面。梵提出梵诡时也可以按 **B** 查看手牌。详见[双屏操作](docs/dual-screen.md)。
+
+本版使用 **Steam Windows 原版 v1.0.2（Build 27430232）** 的安装文件夹作为 VZ 解压钥匙，无需输入密码。使用[旧版发布包](https://github.com/TRAfoer/PGSD_3DS/releases)时，请按对应页面的文件名和校验值操作。
 
 1. 在 Release 页面展开 **Assets**，下载 `dist.exe`。GitHub 自动生成的 `Source code` 压缩包仅供编译使用。
 2. 在下载目录打开 PowerShell，运行 `Get-FileHash .\dist.exe -Algorithm SHA256`，与该 Release 列出的值比较。文件未签名，哈希仅用于比对文件内容。请在信任来源且校验一致后再运行。
-3. 在 Steam 库中右键原作，选择「管理 → 浏览本地文件」。回到上一级目录，将整个 `PUKEY_GODDESS_SHOT_TRICK` 文件夹拖进「验证与解压」窗口。不要只拖入游戏 EXE、`Paks` 或上层的 `common`。
-4. 在解压目录运行 `Get-FileHash .\PGSD_3DS_Compact512.cia -Algorithm SHA256`，对照同一 Release 的 CIA 校验值。备份 SD 卡的 `/3ds/PGSD_3DS/` 后，用支持安装自制 CIA 的 3DS 环境安装该文件。独立版不需要另拷素材目录。
+3. 将 `dist.exe` 放进空文件夹后运行。在 Steam 库中右键原作，选择「管理 → 浏览本地文件」。回到上一级目录，将整个 `PUKEY_GODDESS_SHOT_TRICK` 文件夹拖进「验证与解压」窗口，点击「验证并解压」。VZ 会覆盖输出目录中的同名文件。
+4. 在解压目录运行 `Get-FileHash -LiteralPath '.\酒鬼v18.cia' -Algorithm SHA256`，对照同一 Release 的 CIA 校验值。备份 SD 卡的 `/3ds/PGSD_3DS/` 后，用支持安装自制 CIA 的 3DS 环境安装该文件。独立版不需要另拷素材目录。
+
+本次发布保留原文件名 `酒鬼v18.cia`，CIA 的内部 TitleVersion 显示为 `1.0.5 (1029)`。项目发布版本为 `v1.0.21`。自行编译时，脚本仍输出 `PGSD_3DS_Compact512.cia`。
 
 若验证失败，先检查目录层级和游戏版本。更新、缺失或修改原版文件都可能使钥匙失效。请使用与本机原版匹配的发布包，或在转换工具支持该版本时按下文自行构建。文件匹配只说明解压所需数据一致，不能验证 Steam 账户归属。
 

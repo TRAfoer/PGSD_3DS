@@ -42,8 +42,10 @@ static int hit(const BattleTouch *t,unsigned view,bool offer,bool compact,int x,
     if (view==RULE || view==RULE_HELP) {
         if (box(x,y,294,20,40,38)) return BACK;
         if (view==RULE_HELP) return box(x,y,160,212,132,40) ? MIDDLE : -1;
-        if (box(x,y,81,212,132,40)) return LEFT;
-        return box(x,y,239,212,132,40) ? RIGHT : -1;
+        if (box(x,y,231,19,82,36)) return MIDDLE;
+        if (box(x,y,160,212,92,40)) return HOLD;
+        if (box(x,y,59,212,104,40)) return LEFT;
+        return box(x,y,261,212,104,40) ? RIGHT : -1;
     }
     if (view==MOVIE) {
         if (!compact && box(x,y,86,200,124,48)) return LEFT;
@@ -195,7 +197,7 @@ static void hand_input(BattleTouch *t,StoryFlow *s,int target,unsigned keys)
         if (slot>=h->count) return;
         bool detail=t->selected && slot==t->card;
         t->selected=true;t->card=slot;
-        if (!choose && !detail) { audio_play(SFX_MOVE);return; }
+        if (!choose && (!detail || s->state==FLOW_RULE)) { audio_play(SFX_MOVE);return; }
         confirm=true;
     }
     if (t->page==CARDS && target==MORE && h->count>FAN_SIZE) {
@@ -258,6 +260,58 @@ static void hand_input(BattleTouch *t,StoryFlow *s,int target,unsigned keys)
     battle_touch_reset(t);
 }
 
+// Settlement appends rewards before the draw animation flips them over.
+static unsigned status_count(const StoryFlow *s)
+{
+    const TrickHand *h=&s->cards;
+    if ((s->state==FLOW_JUDGE && s->round->phase!=ROUND_OVER) ||
+        (h->drawing && s->now-h->draw_started<DRAW_FLIP_MS))
+        return h->draw_first<h->count ? h->draw_first : h->count;
+    return h->count;
+}
+
+// A temporary cursor shares the fan geometry, never the pending play or cup.
+static void status_input(BattleTouch *t,const StoryFlow *s,unsigned keys,bool opening,bool preview)
+{
+    unsigned count=status_count(s);
+    t->pressed=-1;
+    t->dragging=false;
+    if (opening || !preview) {
+        t->status_card=t->card<count ? t->card : 0;
+        t->fan_ready=false;
+        return;
+    }
+    if (!count) return;
+    // During cup selection left/right still inspect the glasses upstairs.
+    unsigned prev=KEY_UP,next=KEY_DOWN;
+    if (s->state==FLOW_RULE || t->wait_status) { prev|=KEY_LEFT;next|=KEY_RIGHT; }
+    if (keys&(prev|next)) {
+        t->status_card=(t->status_card+((keys&prev) ? count-1 : 1))%count;
+    } else if (!t->holding && (keys&KEY_TOUCH)) {
+        touchPosition p;
+        hidTouchRead(&p);
+        int slot=hit(t,CARDS,false,false,p.px,p.py,count);
+        if (slot==MORE)
+            t->status_card=t->fan_first+FAN_SIZE<count ? t->fan_first+FAN_SIZE : 0;
+        else if (slot>=FAN && slot<FAN+FAN_SIZE && t->fan_first+slot-FAN<count)
+            t->status_card=t->fan_first+slot-FAN;
+    }
+}
+
+// The event script keeps running while the bottom LCD borrows the hand.
+// Cancel both edges of the gesture, even across a change of input owner.
+bool battle_wait_input(BattleTouch *t,const StoryFlow *s,unsigned keys,bool held)
+{
+    if (!held && !t->wait_status) return false;
+    bool opening=!t->wait_status;
+    t->holding=false;
+    status_input(t,s,keys,opening,held);
+    if (held!=t->wait_status)
+        debug_log("PGSD wait hand=%d flow=%u count=%u\n",held,(unsigned)s->state,status_count(s));
+    t->wait_status=held;
+    return true;
+}
+
 unsigned battle_touch_input(BattleTouch *t,StoryFlow *s,bool status,unsigned keys)
 {
     const Round *r=s->round;
@@ -265,6 +319,8 @@ unsigned battle_touch_input(BattleTouch *t,StoryFlow *s,bool status,unsigned key
     if (!t->displayed || t->revision!=s->deal_revision || t->turn!=r->number ||
         t->phase!=(int)r->phase || (keys&KEY_START)) {
         battle_touch_reset(t);
+        if (r->phase==ROUND_PICK && !(keys&KEY_START) && (hidKeysHeld()&KEY_L))
+            return status ? 0 : KEY_L;
         return button;
     }
     bool offer=r->phase==ROUND_GROUP;
@@ -290,11 +346,11 @@ unsigned battle_touch_input(BattleTouch *t,StoryFlow *s,bool status,unsigned key
         bool preview=t->holding || (held&(KEY_L|KEY_X));
         if (preview || status) {
             // A pen-up or L-up must never count as a cup or card press.
-            t->pressed=-1;
+            status_input(t,s,keys,!status,preview);
             if (!status) t->inspect=-1;
             else if (button&(KEY_LEFT|KEY_RIGHT))
                 t->inspect=((t->inspect<0?r->focus:t->inspect)+(button&KEY_LEFT?2:1))%3;
-            if (status && !t->holding && (held&KEY_TOUCH)) {
+            if (status && !s->cards.count && !t->holding && (held&KEY_TOUCH)) {
                 touchPosition p;hidTouchRead(&p);
                 if (box(p.px,p.py,160,108,276,110)) t->inspect=(p.px-22)/92;
             }
@@ -634,8 +690,8 @@ static void hand_button(const BattleTouch *t,bool compact,unsigned count)
     bool down=t->pressed==MIDDLE;
     original_ui_button(down ? 1 : 0,115,176,90,28);
     char caption[128];
-    snprintf(caption,sizeof caption,"%s %u",ui_label("查看手牌"),count);
-    label(caption,160,189,13,down ? PAPER : 0xff211b27u);
+    snprintf(caption,sizeof caption,"L  %s %u",ui_label("查看手牌"),count);
+    ui_fit(caption,160,189,82,13,down ? PAPER : 0xff211b27u);
 }
 
 void battle_draw_bonus(const StoryFlow *s)
@@ -687,13 +743,39 @@ unsigned battle_fam_input(BattleTouch *t,StoryFlow *s,unsigned keys)
 {
     FamRules *f=&s->fam;
     if (s->state!=FLOW_RULE || (keys&KEY_START)) return keys&KEY_START;
-    int target=release(t,f->help ? RULE_HELP : RULE,false,false,keys);
+    unsigned view=t->page==CARDS ? CARDS : f->help ? RULE_HELP : RULE;
+    int target=release(t,t->rule_status ? STATUS : view,false,false,keys);
+    unsigned held=hidKeysHeld();
+    if ((keys&KEY_TOUCH) && t->pressed==HOLD) t->holding=true;
+    if (!(held&KEY_TOUCH)) t->holding=false;
+    // Keep the underlying page and focus. Swallow both edges, including
+    // a pen that started over Accept before L was pressed.
+    bool preview=t->holding || (held&KEY_L);
+    if (preview || t->rule_status) {
+        if (preview!=t->rule_status) debug_log("PGSD Fam status=%d\n",preview);
+        status_input(t,s,keys,!t->rule_status,preview);
+        t->rule_status=preview;
+        return 0;
+    }
+    if (t->page==CARDS) {
+        if (target==MENU) return KEY_START;
+        hand_input(t,s,target,keys&(KEY_LEFT|KEY_RIGHT|KEY_B));
+        return 0;
+    }
     if (target==BACK || (keys&KEY_X)) {
         f->help=!f->help;
         return 0;
     }
     if (f->help) {
         if (target==MIDDLE || (keys&(KEY_A|KEY_B))) f->help=false;
+        return 0;
+    }
+    if (target==MIDDLE || (keys&(KEY_B|KEY_UP))) {
+        t->card=0;
+        t->selected=s->cards.count!=0;
+        t->fan_ready=false;
+        page(t,CARDS);
+        audio_play(SFX_CONFIRM);
         return 0;
     }
     if (keys&(KEY_LEFT|KEY_RIGHT)) f->change=(keys&KEY_LEFT) && s->save.coins>=f->price;
@@ -713,13 +795,27 @@ static void rule_info(unsigned id,int y,bool pair)
     ui_paragraph(d->text,26,y+height+(pair ? 3 : 11),268,pair ? 40 : 80,pair ? 10 : 13,PAPER);
 }
 
-void battle_fam_draw(const BattleTouch *t,const StoryFlow *s)
+static void hand_page(BattleTouch *t,const StoryFlow *s);
+
+static void fam_panel(BattleTouch *t,const StoryFlow *s)
 {
     const FamRules *f=&s->fam;
     original_ui_page("lcd_table",0,0,320,240);
     C2D_DrawRectSolid(0,0,0,320,240,C2D_Color32(16,6,11,89));
+    if (s->state==FLOW_RULE && t->page==CARDS) {
+        t->visible_cards=s->cards.count;
+        hand_page(t,s);
+        return;
+    }
     table_wallet(s);
-    label("梵 诡",160,18,16,MINT);
+    label("梵 诡",150,18,16,MINT);
+    if (s->state==FLOW_RULE && !f->help) {
+        char caption[128];
+        snprintf(caption,sizeof caption,"%s %u",ui_label("B  手牌"),s->cards.count);
+        bool down=t->pressed==MIDDLE;
+        original_ui_button(down ? 1 : 0,191,5,80,28);
+        ui_fit(caption,231,down ? 19 : 17,74,13,down ? PAPER : 0xff211b27u);
+    }
     if (s->state==FLOW_RULE && !original_ui_draw("help",282,7,24,24,true)) label("?",294,19,16,PAPER);
     original_ui_dialogue(false,12,38,296,149);
     if (f->help) {
@@ -737,15 +833,23 @@ void battle_fam_draw(const BattleTouch *t,const StoryFlow *s)
     bool left=t->pressed==LEFT || (t->pressed!=RIGHT && f->change);
     u32 dark=0xff352534u;
     u32 ink=left ? PAPER : dark;
-    original_ui_draw(left ? "nav.focus" : "nav.normal",16,195,130,34,false);
-    original_ui_draw(left ? "nav.normal" : "nav.focus",174,195,130,34,false);
-    ui_fit("更改",49,210,54,14,ink);
-    original_ui_draw("coin",77,201,19,19,true);
+    original_ui_draw(left ? "nav.focus" : "nav.normal",8,195,102,34,false);
+    original_ui_table_art(14,114,195,92,34,0);
+    ui_fit("L  查看状态",160,211,84,13,PAPER);
+    original_ui_draw(left ? "nav.normal" : "nav.focus",210,195,102,34,false);
+    ui_fit("更改",32,210,43,13,ink);
+    original_ui_draw("coin",54,202,17,17,true);
     char cost[16];
     snprintf(cost,sizeof cost,"%u",f->price);
-    label(cost,112,210,13,ink);
-    label("接受",239,210,14,left ? dark : PAPER);
-    if (s->save.coins<f->price) C2D_DrawRectSolid(16,195,0,130,34,C2D_Color32(0,0,0,135));
+    ui_fit(cost,89,210,34,13,ink);
+    label("接受",261,210,14,left ? dark : PAPER);
+    if (s->save.coins<f->price) C2D_DrawRectSolid(8,195,0,102,34,C2D_Color32(0,0,0,135));
+}
+
+void battle_fam_draw(BattleTouch *t,const StoryFlow *s)
+{
+    if (t->rule_status) battle_status_hand(t,s);
+    else fam_panel(t,s);
 }
 
 static void coaster(int x,int y,int value,bool focus)
@@ -911,14 +1015,16 @@ static float fan_push(int j,int active,int n,float w,float step)
     return -9+(pitch-step)*j+(j>active ? slot-pitch : 0);
 }
 
-static void fan_draw(BattleTouch *t,const StoryFlow *s)
+static void fan_draw(BattleTouch *t,const StoryFlow *s,bool preview)
 {
     const TrickHand *h=&s->cards;
-    unsigned first=t->card/FAN_SIZE*FAN_SIZE;
-    int n=(int)(h->count-first);
+    unsigned card=preview ? t->status_card : t->card;
+    unsigned first=card/FAN_SIZE*FAN_SIZE;
+    unsigned count=preview ? status_count(s) : h->count;
+    int n=(int)(count-first);
     if (n>FAN_SIZE) n=FAN_SIZE;
-    bool discard=s->state==FLOW_DISCARD;
-    int active=t->selected && !discard ? (int)(t->card-first) : -1;
+    bool discard=!preview && s->state==FLOW_DISCARD;
+    int active=(preview || t->selected) && !discard ? (int)(card-first) : -1;
     bool reset=!t->fan_ready || first!=t->fan_first || n!=(int)t->fan_count;
     if (reset || t->fan_active!=active) {
         for (int j=0;j<n;j++) t->from[j]=t->poses[j];
@@ -972,9 +1078,9 @@ static void fan_draw(BattleTouch *t,const StoryFlow *s)
             }
         }
     }
-    if (h->count>FAN_SIZE) {
+    if (count>FAN_SIZE) {
         char pages[96];
-        snprintf(pages,sizeof pages,"%s %u/%u",ui_label("下一组"),first/FAN_SIZE+1,(h->count+FAN_SIZE-1)/FAN_SIZE);
+        snprintf(pages,sizeof pages,"%s %u/%u",ui_label("下一组"),first/FAN_SIZE+1,(count+FAN_SIZE-1)/FAN_SIZE);
         original_ui_table_art(14,222,6,94,23,0);label(pages,269,17,10,PAPER);
     }
 }
@@ -983,8 +1089,8 @@ void battle_table_upper(const BattleTouch *t,const StoryFlow *s,bool status)
 {
     if (status || !t->displayed || t->revision!=s->deal_revision ||
         (t->page!=CARDS && (t->page!=TABLE || s->round->phase!=ROUND_PICK))) return;
-    char line[384];
     if (s->state!=FLOW_DISCARD) {
+        char line[384];
         original_ui_draw("band.white",254,13,140,16,false);
         if (s->challenge) snprintf(line,sizeof line,"%s  %s %u",ui_label("地狱的99场对决"),ui_label("轮"),(unsigned)s->save.level_wins+1);
         else snprintf(line,sizeof line,"%s %u  %s %u",ui_label("等级"),(unsigned)s->save.level,ui_label("轮"),(unsigned)s->save.level_wins+1);
@@ -992,12 +1098,47 @@ void battle_table_upper(const BattleTouch *t,const StoryFlow *s,bool status)
         snprintf(line,sizeof line,"TURN %d",s->round->number);
         label(line,324,37,10,PAPER);
     }
-    if (t->page!=CARDS || !t->selected || t->card>=s->cards.count) return;
+    battle_hand_detail(t,s);
+}
+
+static void card_title(const TrickCard *card,unsigned rank,int x,int y)
+{
+    char line[384];
+    const char *name=ui_label(card_text[card->id].name);
+    if (card->id>=TRICK_LIVER) snprintf(line,sizeof line,"%s  %s %u %s",name,ui_label("剩余"),card->turns,locale_text("SYS_05BTN_TURN_020","回合"));
+    else snprintf(line,sizeof line,"%s  Lv. %u",name,rank+1);
+    label(line,x,y,13,MINT);
+}
+
+void battle_status_hand(BattleTouch *t,const StoryFlow *s)
+{
+    unsigned count=status_count(s);
+    const TrickHand *h=&s->cards;
+    original_ui_page("lcd_table",0,0,320,240);
+    table_wallet(s);
+    char title[128];
+    snprintf(title,sizeof title,"%s  %u",ui_label("手牌"),count);
+    ui_fit(title,160,15,112,13,MINT);
+    if (!count) {
+        label("没有手牌",160,112,14,PAPER);
+        return;
+    }
+    if (t->status_card>=count) t->status_card=0;
+    fan_draw(t,s,true);
+    const TrickCard *card=&h->cards[t->status_card];
+    unsigned rank=story_trick_rank(s,card->id);
+    original_ui_dialogue(false,4,188,312,50);
+    card_title(card,rank,160,199);
+    ui_paragraph(card_text[card->id].effect[rank],14,208,292,27,10,PAPER);
+}
+
+bool battle_hand_detail(const BattleTouch *t,const StoryFlow *s)
+{
+    if (t->page!=CARDS || !t->selected || t->card>=s->cards.count) return false;
+    char line[384];
     unsigned id=s->cards.cards[t->card].id,rank=story_trick_rank(s,id);
-    if (id>=TRICK_LIVER) snprintf(line,sizeof line,"%s  %s %u %s",ui_label(card_text[id].name),ui_label("剩余"),s->cards.cards[t->card].turns,locale_text("SYS_05BTN_TURN_020","回合"));
-    else snprintf(line,sizeof line,"%s  Lv. %u",ui_label(card_text[id].name),rank+1);
     original_ui_dialogue(false,20,162,360,74);
-    label(line,200,173,13,MINT);
+    card_title(&s->cards.cards[t->card],rank,200,173);
     const char *desc=card_text[id].effect[rank];
     float width=fminf(330,original_ui_text_width(desc,10));
     if (locale_current()) ui_paragraph(desc,35,182,330,35,10,PAPER);
@@ -1006,7 +1147,7 @@ void battle_table_upper(const BattleTouch *t,const StoryFlow *s,bool status)
     if (s->state==FLOW_DISCARD) {
         bool marked=s->cards.discard_mask&(1u<<t->card);
         label(marked ? "A  取消" : "A  选择",200,224,10,marked ? ROSE : MINT);
-        return;
+        return true;
     }
     const char *hint=id>=TRICK_LIVER ? "自动生效" : s->round->phase==ROUND_GROUP ? "洗杯后使用" :
         s->cards.forced ? "已进入选杯" : id==TRICK_CHECK && s->round->known==7 ? "已全部查验" :
@@ -1017,6 +1158,7 @@ void battle_table_upper(const BattleTouch *t,const StoryFlow *s,bool status)
     else snprintf(line,sizeof line,"%s %d   %s %d / %d    %s",ui_label("醉酒度要求"),
                   story_trick_requirement(s,id,rank),ui_label("醉酒度"),s->round->player_heat,s->round->player_limit,ui_label(hint));
     label(line,200,224,10,ready ? MINT : ROSE);
+    return true;
 }
 
 int battle_cup_focus(const BattleTouch *t,const Round *r)
@@ -1049,7 +1191,7 @@ static void hand_page(BattleTouch *t,const StoryFlow *s)
     }
     unsigned id=h->cards[t->card].id;
     if (t->page==TARGET) { target_page(t,s,id);return; }
-    fan_draw(t,s);
+    fan_draw(t,s,false);
     if (s->state==FLOW_DISCARD) {
         unsigned marked=__builtin_popcount(h->discard_mask),need=h->count-h->capacity;
         bool ready=marked==need;
@@ -1059,6 +1201,9 @@ static void hand_page(BattleTouch *t,const StoryFlow *s)
         snprintf(tally,sizeof tally,"%u / %u",marked,need);
         ui_fit(tally,center+77,17,56,13,ready ? MINT : ROSE);
         table_actions(t,"X  弃牌","B  取消",ready);
+    } else if (s->state==FLOW_RULE) {
+        table_wallet(s);
+        table_actions(t,"B 返回","L  查看状态",true);
     } else {
         table_wallet(s);
         table_actions(t,s->state==FLOW_TRICKS ? "对决" : "返回",
@@ -1123,9 +1268,16 @@ void battle_touch_draw(BattleTouch *t,const StoryFlow *s,bool status,bool input)
     bool table=t->page==TABLE;
     if (t->card>=s->cards.count) t->card=0;
     t->visible_cards=s->cards.count;
+    t->displayed=input;
+    unsigned view=status ? STATUS : t->page;
+    if (input && t->last_panel!=view) {
+        t->last_panel=view;
+        debug_log("PGSD touch panel=%u phase=%d linear=%lu\n",view,(int)r->phase,
+                  (unsigned long)linearSpaceFree());
+    }
+    if (status) { battle_status_hand(t,s);return; }
     if (!original_ui_page((table || t->page==CARDS) ? "lcd_table" : "lcd_battle",0,0,320,240))
         original_ui_dialogue(true,0,0,320,240);
-    t->displayed=input;
     if (table && r->phase==ROUND_PICK && s->state!=FLOW_SHUFFLE) table_wallet(s);
     else if (table) table_header(t,s,input);
     if (t->page!=TABLE) hand_page(t,s);
@@ -1136,16 +1288,4 @@ void battle_touch_draw(BattleTouch *t,const StoryFlow *s,bool status,bool input)
         snprintf(award,sizeof award,"%+d",s->coin_delta);
         label(award,160,134,18,PAPER);
     } else cup_page(t,s);
-    if (status) {
-        // Preserve the exact selection under the modal, including trick targets.
-        C2D_DrawRectSolid(0,0,.5f,320,240,C2D_Color32(0,0,0,190));
-        original_ui_dialogue(false,96,165,128,30);
-        label("松开返回",160,180,13,PAPER);
-    }
-    unsigned view=status ? STATUS : t->page;
-    if (input && t->last_panel!=view) {
-        t->last_panel=view;
-        debug_log("PGSD touch panel=%u phase=%d linear=%lu\n",view,(int)r->phase,
-                  (unsigned long)linearSpaceFree());
-    }
 }

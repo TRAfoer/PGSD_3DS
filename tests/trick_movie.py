@@ -2,11 +2,11 @@
 from azahar import BLACK_LCD, require
 from battle_touch import APP, PRESSES, capture
 
-SHOTS = dict(hand=1380, first=1690, returned=1870, replay=2200, reveal=2330,
+SHOTS = dict(hand=1380, first=1690, preview=1725, returned=1870, replay=2200, reveal=2330,
              cups=2460, pickup=2540, cheers=2650)
 
 def inputs(touch):
-    keys=PRESSES[:5]+['2500:A:24']
+    keys=PRESSES[:5]+['1700:L:34','1705:A:17','2500:A:24']
     taps=[f'{tick}:160:108:25' for tick in (1390,1610,1910,2130)]
     if touch:
         taps+=['1740:86:200:30','2220:234:200:30']
@@ -23,6 +23,7 @@ def verify(r):
     locks=[e for e in events if 'action=lock' in e]
     require(len(locks)==1 and 'peek=1' in locks[0],str(locks))
     lower=lambda key:r['frames'][str(SHOTS[key])]['bottom']
+    require(lower('preview') not in (lower('first'),BLACK_LCD), 'Missing L preview during movie')
     require(lower('first')==lower('replay')!=BLACK_LCD and lower('returned')!=lower('first'),
             'Missing controls or failed to return to hand')
     require(r['exited'] and not r['memory_faults'],'Abnormal guest exit')
