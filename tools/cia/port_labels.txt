@@ -1,0 +1,68 @@
+鉴赏|鑑賞|ギャラリー|Gallery|갤러리|Galerie|Galerie|Galeria|Галерея|Galeria|Galería|Galería|Galleria|Galeri|แกลเลอรี
+场景抗锯齿|場景反鋸齒|アンチエイリアス|Scene AA|안티앨리어싱|Anticrénelage|Kantenglättung|Wygładzanie|Сглаживание|Antisserrilhado|Suavizado|Suavizado|Antialiasing|Kenar yumuşatma|ลบรอยหยัก
+无|無|なし|Off|없음|Sans|Aus|Brak|Выкл.|Não|No|No|No|Yok|ปิด
+开启 3D 时自动降低一档|開啟 3D 時自動降低一級|3D表示中は自動で1段階下がります|One level lower in 3D|3D 사용 시 한 단계 낮아집니다|Un niveau de moins en 3D|In 3D eine Stufe niedriger|W 3D o poziom niżej|В 3D на уровень ниже|Um nível abaixo em 3D|Un nivel menos en 3D|Un nivel menos en 3D|Un livello in meno in 3D|3D modunda bir seviye düşer|ลดลงหนึ่งระดับในโหมด 3D
+立绘动态|立繪動態|モーション|Animations|모션|Animations|Animationen|Animacje|Анимации|Animações|Animaciones|Animaciones|Animazioni|Animasyonlar|แอนิเมชัน
+语音试听|語音試聽|ボイス|Voices|음성|Voix|Stimmen|Głosy|Голоса|Vozes|Voces|Voces|Voci|Sesler|เสียงพากย์
+上页|上頁|前へ|Prev|이전|Préc.|Zurück|Wstecz|Назад|Ant.|Ant.|Ant.|Prec.|Geri|ก่อน
+下页|下頁|次へ|Next|다음|Suiv.|Weiter|Dalej|Далее|Próx.|Sig.|Sig.|Succ.|İleri|ถัดไป
+播放|播放|再生|Play|재생|Lire|Start|Odtwórz|Играть|Tocar|Reproducir|Reproducir|Avvia|Oynat|เล่น
+暂停|暫停|一時停止|Pause|일시 정지|Pause|Pause|Pauza|Пауза|Pausa|Pausa|Pausa|Pausa|Duraklat|หยุดชั่วคราว
+静音|靜音|消音|Mute|음소거|Muet|Stumm|Wycisz|Без звука|Mudo|Silencio|Silencio|Muto|Sessiz|ปิดเสียง
+读取失败|讀取失敗|読込失敗|Load failed|로드 실패|Échec|Ladefehler|Błąd odczytu|Ошибка|Erro de leitura|Error de carga|Error de carga|Errore|Okuma hatası|โหลดไม่สำเร็จ
+存档失败|存檔失敗|保存失敗|Save failed|저장 실패|Échec de sauvegarde|Speicherfehler|Błąd zapisu|Ошибка записи|Erro ao salvar|Error al guardar|Error al guardar|Errore salvataggio|Kayıt hatası|บันทึกไม่สำเร็จ
+周边与制作人员|周邊與製作人員|グッズ・制作陣|Merch & credits|굿즈 및 제작진|Produits et crédits|Extras & Team|Gadżety i twórcy|Товары и авторы|Loja e créditos|Tienda y créditos|Tienda y créditos|Prodotti e autori|Ürünler ve ekip|สินค้าและทีมงาน
+官方周边与联动清单|官方周邊與合作|公式グッズ・コラボ|Official merchandise|공식 굿즈|Produits officiels|Offizielle Produkte|Oficjalne gadżety|Официальные товары|Produtos oficiais|Productos oficiales|Productos oficiales|Prodotti ufficiali|Resmî ürünler|สินค้าอย่างเป็นทางการ
+手机扫码查看日文页面|掃碼查看日文頁面|スマホで読み取る|Scan to open (JP)|스캔하여 보기 (일본어)|Scanner le code (JP)|Code scannen (JP)|Zeskanuj kod (JP)|Сканируйте код (JP)|Escaneie o código (JP)|Escanea el código (JP)|Escanea el código (JP)|Scansiona il codice (JP)|Kodu tara (JP)|สแกนรหัส (ภาษาญี่ปุ่น)
+在售情况以官方页面为准|販售情況以官網為準|販売状況は公式サイトへ|Check availability online|판매 여부는 공식 사이트 참고|Disponibilité en ligne|Verfügbarkeit online prüfen|Dostępność na stronie|Наличие на сайте|Disponibilidade no site|Disponibilidad en la web|Disponibilidad en la web|Disponibilità sul sito|Stok için siteye bakın|ตรวจสอบสินค้าบนเว็บไซต์
+原作|原作|原作|Original|원작|Jeu original|Original|Oryginał|Оригинал|Original|Original|Original|Originale|Orijinal|ต้นฉบับ
+开发|開發|開発|Developer|개발|Développement|Entwicklung|Twórcy|Разработка|Desenvolvimento|Desarrollo|Desarrollo|Sviluppo|Geliştirici|พัฒนา
+发行|發行|販売|Publisher|배급|Édition|Vertrieb|Wydawca|Издатель|Publicação|Distribución|Distribución|Editore|Yayıncı|จัดจำหน่าย
+角色设计|角色設計|デザイン|Art|디자인|Dessins|Design|Grafika|Дизайн|Arte|Arte|Arte|Arte|Tasarım|ออกแบบ
+配音|配音|声|Voice|성우|Voix|Stimme|Głos|Голос|Voz|Voz|Voz|Voce|Ses|พากย์
+音乐|音樂|音楽|Music|음악|Musique|Musik|Muzyka|Музыка|Música|Música|Música|Musica|Müzik|ดนตรี
+非官方移植|非官方移植|非公式移植|Unofficial port|비공식 이식|Portage non officiel|Inoffizielle Portierung|Nieoficjalny port|Неофициальный порт|Versão não oficial|Versión no oficial|Versión no oficial|Port non ufficiale|Resmî olmayan sürüm|พอร์ตไม่เป็นทางการ
+切换设置|切換設定|タブ切替|Switch tabs|탭 전환|Changer d’onglet|Tab wechseln|Zmień kartę|Сменить вкладку|Mudar aba|Cambiar pestaña|Cambiar pestaña|Cambia scheda|Sekme değiştir|เปลี่ยนแท็บ
+界面与字幕|介面與字幕|表示と字幕|Interface & subtitles|언어 및 자막|Interface et sous-titres|Menüs und Untertitel|Menu i napisy|Меню и субтитры|Interface e legendas|Interfaz y subtítulos|Interfaz y subtítulos|Menu e sottotitoli|Menüler ve altyazılar|เมนูและคำบรรยาย
+使用|使用|使う|Use|사용|Utiliser|Nutzen|Użyj|Применить|Usar|Usar|Usar|Usa|Kullan|ใช้
+完成|完成|完了|Done|완료|Terminé|Fertig|Gotowe|Готово|Pronto|Listo|Listo|Fine|Bitti|เสร็จ
+选择|選擇|選択|Select|선택|Sélectionner|Auswählen|Wybierz|Выбрать|Selecionar|Seleccionar|Seleccionar|Seleziona|Seç|เลือก
+取消|取消|キャンセル|Cancel|취소|Annuler|Abbrechen|Anuluj|Отмена|Cancelar|Cancelar|Cancelar|Annulla|İptal|ยกเลิก
+停止|停止|止める|Stop|정지|Arrêter|Stopp|Zatrzymaj|Стоп|Parar|Parar|Detener|Ferma|Durdur|หยุด
+再点一次确认|再點一次確認|もう一度タッチで決定|Tap again to confirm|다시 눌러 확인|Retouchez pour confirmer|Zum Bestätigen erneut tippen|Dotknij ponownie, by potwierdzić|Коснитесь снова для подтверждения|Toque de novo para confirmar|Toca otra vez para confirmar|Toca otra vez para confirmar|Tocca ancora per confermare|Onaylamak için tekrar dokun|แตะอีกครั้งเพื่อยืนยัน
+金币不足|金幣不足|コイン不足|Not enough coins|코인 부족|Pièces insuffisantes|Zu wenig Münzen|Brak monet|Мало монет|Moedas insuficientes|Faltan monedas|Faltan monedas|Monete insufficienti|Yetersiz para|เหรียญไม่พอ
+已获得|已獲得|獲得済み|Acquired|획득|Obtenu|Erhalten|Zdobyto|Получено|Obtido|Obtenido|Obtenido|Ottenuto|Alındı|ได้รับแล้ว
+已接受|已接受|承諾済み|Accepted|수락함|Accepté|Angenommen|Przyjęto|Принято|Aceito|Aceptado|Aceptado|Accettato|Kabul edildi|ยอมรับแล้ว
+已选|已選|選択済み|Selected|선택됨|Choisi|Gewählt|Wybrano|Выбрано|Selecionado|Elegido|Elegido|Scelto|Seçildi|เลือกแล้ว
+松开返回|鬆開返回|離すと戻る|Release to return|놓으면 돌아가기|Relâcher pour revenir|Loslassen zum Zurückkehren|Puść, aby wrócić|Отпустите для возврата|Solte para voltar|Suelta para volver|Suelta para volver|Rilascia per tornare|Dönmek için bırak|ปล่อยเพื่อกลับ
+没有手牌|沒有手牌|手札なし|No cards in hand|손패 없음|Aucune carte en main|Keine Handkarten|Brak kart|Нет карт|Sem cartas|Sin cartas|Sin cartas|Nessuna carta|Kart yok|ไม่มีไพ่ในมือ
+饮酒后抽牌|飲酒後抽牌|飲んだ後にドロー|Draw after drinking|마신 후 뽑기|Pioche après avoir bu|Nach dem Trinken ziehen|Dobierz po wypiciu|Берите карту после выпивки|Compre após beber|Roba después de beber|Roba después de beber|Pesca dopo aver bevuto|İçtikten sonra kart çek|จั่วหลังดื่ม
+自动生效|自動生效|自動発動|Passive|자동 발동|Passif|Passiv|Pasywna|Пассивно|Passiva|Pasiva|Pasiva|Passiva|Pasif|อัตโนมัติ
+洗杯后使用|洗杯後使用|シャッフル後に使用|Use after shuffle|섞은 후 사용|Après le mélange|Nach dem Mischen|Po tasowaniu|После перемешивания|Após embaralhar|Tras mezclar|Tras mezclar|Dopo il mescolamento|Karıştırdıktan sonra|ใช้หลังสับแก้ว
+已进入选杯|已進入選杯|グラス選択中|Choosing a shot|잔 선택 중|Choix du verre|Glaswahl|Wybór kieliszka|Выбор рюмки|Escolhendo copo|Eligiendo copa|Eligiendo vaso|Scelta del bicchiere|Bardak seçimi|กำลังเลือกแก้ว
+已全部查验|已全部查驗|全て確認済み|All revealed|모두 확인함|Tout révélé|Alle aufgedeckt|Wszystko odkryte|Всё открыто|Tudo revelado|Todo revelado|Todo revelado|Tutto rivelato|Hepsi açık|เปิดครบแล้ว
+梵的房间|梵的房間|ファムの部屋|Femme's room|팜의 방|Chambre de Femme|Femmes Zimmer|Pokój Femme|Комната Фам|Quarto de Femme|Habitación de Femme|Habitación de Femme|Stanza di Femme|Femme'in odası|ห้องของแฟม
+喝下的酒会增加经验值|喝下的酒會增加經驗值|酒を飲むと経験値を獲得|Drink to earn XP|술을 마시면 경험치 획득|Buvez pour gagner de l’EXP|Trinken gibt EP|Pij, by zdobywać PD|Пейте, чтобы получить опыт|Beba para ganhar EXP|Bebe para ganar EXP|Bebe para ganar EXP|Bevi per ottenere ESP|İçerek TP kazan|ดื่มเพื่อรับ EXP
+升级后可以提高醉酒度上限|升級可提高醉酒度上限|レベルアップで酔いの上限が上昇|Level up to raise your limit|레벨 업 시 취기 한도 증가|Montez de niveau pour augmenter la limite|Levelaufstieg erhöht dein Limit|Awans zwiększa limit|Уровень повышает лимит|Subir de nível aumenta o limite|Subir de nivel aumenta el límite|Subir de nivel aumenta el límite|Il livello aumenta il limite|Seviye atlayarak sınırı artır|เพิ่มระดับเพื่อเพิ่มขีดจำกัด
+以及初始手牌数和手牌上限|以及初始手牌數和手牌上限|初期手札と手札上限も増加|and start with and hold more cards|시작 패와 최대 손패 수도 증가|ainsi que vos cartes de départ et en main|und die Start- und Handkartenzahl|oraz liczbę kart na start i w ręce|и число карт в руке и на старте|e o número de cartas iniciais e na mão|y las cartas iniciales y en mano|y las cartas iniciales y en mano|e le carte iniziali e in mano|Başlangıç ve el kartlarını artır|และจำนวนไพ่เริ่มต้นและไพ่ในมือ
+待机|待機|待機|Idle|대기|Repos|Leerlauf|Bezczynność|Ожидание|Espera|Espera|Espera|Attesa|Bekleme|รอ
+干杯|乾杯|乾杯|Cheers|건배|Santé|Prost|Toast|Тост|Saúde|Salud|Salud|Brindisi|Şerefe|ชนแก้ว
+喝酒|喝酒|飲酒|Drinking|음주|Boisson|Trinken|Picie|Выпивка|Bebida|Beber|Beber|Bevuta|İçme|ดื่ม
+反应|反應|リアクション|Reaction|반응|Réaction|Reaktion|Reakcja|Реакция|Reação|Reacción|Reacción|Reazione|Tepki|ปฏิกิริยา
+超醉|超醉|泥酔|Overkill|만취|Excès|Vollrausch|Upicie|Перебор|Excesso|Exceso|Exceso|Eccesso|Sarhoş|เมาหนัก
+其他|其他|その他|Other|기타|Autres|Sonstiges|Inne|Другое|Outros|Otros|Otros|Altro|Diğer|อื่น ๆ
+选酒|選酒|酒選択|Bottles|술 선택|Bouteilles|Flaschen|Butelki|Бутылки|Garrafas|Botellas|Botellas|Bottiglie|Şişeler|ขวด
+结算|結算|結果|Results|결과|Résultats|Ergebnisse|Wyniki|Итоги|Resultados|Resultados|Resultados|Risultati|Sonuçlar|ผล
+吧台|吧台|カウンター|Bar|바|Bar|Bar|Bar|Бар|Bar|Bar|Bar|Bar|Bar|บาร์
+系统|系統|システム|System|시스템|Système|System|System|Система|Sistema|Sistema|Sistema|Sistema|Sistem|ระบบ
+回忆|回憶|記憶|Memories|추억|Souvenirs|Erinnerungen|Wspomnienia|Воспоминания|Memórias|Recuerdos|Recuerdos|Ricordi|Anılar|ความทรงจำ
+结局|結局|エンディング|Endings|엔딩|Fins|Enden|Zakończenia|Концовки|Finais|Finales|Finales|Finali|Sonlar|ตอนจบ
+剧情|劇情|物語|Story|스토리|Histoire|Story|Fabuła|Сюжет|História|Historia|Historia|Storia|Hikâye|เนื้อเรื่อง
+胜利|勝利|勝利|Victory|승리|Victoire|Sieg|Wygrana|Победа|Vitória|Victoria|Victoria|Vittoria|Zafer|ชัยชนะ
+鞠躬|鞠躬|お辞儀|Bow|인사|Salut|Verbeugung|Ukłon|Поклон|Reverência|Reverencia|Reverencia|Inchino|Selam|คำนับ
+分酒|分酒|シャッフル|Shuffle|섞기|Mélange|Mischen|Tasowanie|Перемешивание|Embaralhar|Mezclar|Mezclar|Mescola|Karıştır|สับแก้ว
+手牌|手牌|手札|Hand|손패|Main|Hand|Ręka|Карты|Mão|Mano|Mano|Mano|El|ไพ่
+剩余|剩餘|残り|Left|남음|Reste|Übrig|Pozostało|Осталось|Restam|Quedan|Quedan|Restano|Kalan|เหลือ
+醉酒度|醉酒度|酔い|Intoxication|취기|Ivresse|Rausch|Upicie|Опьянение|Embriaguez|Embriaguez|Embriaguez|Ebbrezza|Sarhoşluk|ความเมา
+拾取女神碎片|拾取女神碎片|女神の欠片を拾う|Take the goddess fragment|여신의 조각 줍기|Prendre le fragment|Göttinnensplitter nehmen|Weź fragment bogini|Взять осколок богини|Pegar fragmento da deusa|Tomar fragmento de la diosa|Tomar fragmento de la diosa|Prendi il frammento|Tanrıça parçasını al|เก็บชิ้นส่วนเทพธิดา
+拾取金钥匙和银钥匙|拾取金鑰匙和銀鑰匙|金と銀の鍵を拾う|Take the gold and silver keys|금 열쇠와 은 열쇠 줍기|Prendre les clés d’or et d’argent|Gold- und Silberschlüssel nehmen|Weź złoty i srebrny klucz|Взять золотой и серебряный ключи|Pegar chaves de ouro e prata|Tomar llaves de oro y plata|Tomar llaves de oro y plata|Prendi le chiavi d’oro e d’argento|Altın ve gümüş anahtarları al|เก็บกุญแจทองและเงิน

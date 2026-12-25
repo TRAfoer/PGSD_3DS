@@ -1,0 +1,57 @@
+; Original mesh vertices, transformed scene instances and original material UVs.
+.fvec camera[4]
+.fvec uv_bounds
+.fvec fog_y
+#ifdef SEARCH_TINT
+.fvec relative[3]
+.fvec rim
+#endif
+.constf fog_range(0.0625, 1, 1, 1)
+.constf one(1.0, 1.0, 1.0, 1.0)
+.constf byte_scale(0.003921568627, 0.003921568627, 0.003921568627, 0.003921568627)
+.constf atlas_scale(0.000030518509, 0.000030518509, 1.0, 1.0)
+.out clip position
+.out tint color
+.out uv texcoord0
+.out uv_light texcoord1
+.out uv_fog texcoord2
+.proc main
+    mov r0.xyz, v0
+    mov r0.w, one
+    dp4 clip.x, camera[0], r0
+    dp4 clip.y, camera[1], r0
+    dp4 clip.z, camera[2], r0
+    dp4 r2.x, camera[3], r0
+    mov clip.w, r2.xxxx
+    ; Fill every output lane once, including unused texture ZW.
+    mul uv_fog.x, fog_range, r2.xxxx
+    dp4 uv_fog.y, fog_y, r0
+    mov uv_fog.zw, one
+#ifdef SEARCH_TINT
+    mul tint.xyz, byte_scale, v2
+    ; v3.xyz stores the signed world normal scaled to 127. The dot is
+    ; two-sided. Output the opacity through primary alpha, preserving UV0.
+    dp4 r3.x, relative[0], r0
+    dp4 r3.y, relative[1], r0
+    dp4 r3.z, relative[2], r0
+    dp3 r3.w, r3, r3
+    rsq r3.w, r3.wwww
+    dp3 r4.x, v3, r3
+    mul r4.x, r4.xxxx, r3.wwww
+    max r4.x, r4.xxxx, -r4.xxxx
+    mul r4.x, rim.zzzz, r4.xxxx
+    min r4.x, one, r4.xxxx
+    add r4.x, one, -r4.xxxx
+    mul r4.y, r4.xxxx, r4.xxxx
+    mul r4.x, r4.xxxx, r4.yyyy
+    mul r4.x, rim.yyyy, r4.xxxx
+    add tint.w, rim.xxxx, r4.xxxx
+#else
+    mul tint, byte_scale, v2
+#endif
+    mul uv_light, atlas_scale, v2
+    mul r1.xy, uv_bounds.xy, v1.xy
+    add uv.xy, uv_bounds.zw, r1.xy
+    mov uv.zw, one
+    end
+.end

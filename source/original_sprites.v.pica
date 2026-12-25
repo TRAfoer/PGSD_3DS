@@ -1,0 +1,18 @@
+; Exact original Paper2D baked triangles, atlas UVs and component tint.
+.fvec camera[4]
+.fvec colour
+.constf one(1.0,1.0,1.0,1.0)
+.out clip position
+.out tint color
+.out uv texcoord0
+.proc main
+    mov r0.xyz,v0
+    mov r0.w,one
+    dp4 clip.x,camera[0],r0
+    dp4 clip.y,camera[1],r0
+    dp4 clip.z,camera[2],r0
+    dp4 clip.w,camera[3],r0
+    mov tint,colour
+    mov uv,v1
+    end
+.end

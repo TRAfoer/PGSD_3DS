@@ -1,0 +1,26 @@
+; World-space outline mesh: v1 is a smooth normal, or UV for a flat cutout.
+; Expand in projected XY only, preserving scene depth and both LCD axes.
+.fvec camera[4]
+.fvec colour
+.fvec spread
+.constf one(1.0,1.0,1.0,1.0)
+.out clip position
+.out tint color
+.out uv texcoord0
+.proc main
+    mov r0.xyz,v0
+    mov r0.w,one
+    dp4 r1.x,camera[0],r0
+    dp4 r1.y,camera[1],r0
+    dp4 r1.z,camera[2],r0
+    dp4 r1.w,camera[3],r0
+    dp3 r2.x,camera[0],v1
+    dp3 r2.y,camera[1],v1
+    mul r2.xy,spread.xx,r2.xy
+    mul r2.xy,r2.xy,r1.ww
+    mov clip.zw,r1
+    add clip.xy,r1.xy,r2.xy
+    mov tint,colour
+    mov uv,v1
+    end
+.end

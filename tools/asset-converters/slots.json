@@ -1,0 +1,13 @@
+{
+  "OPPONENT": {"color": "#f49486", "max": [88, 78]},
+  "FACE":     {"color": "#e8eef8", "max": [96, 96]},
+  "HIDDEN":   {"color": "#344460", "max": [96, 96]},
+  "ACTIVE":   {"color": "#ffd474", "max": [96, 96]},
+  "OWN":      {"color": "#72e3cc", "max": [96, 96]},
+  "OTHER":    {"color": "#ff9a89", "max": [96, 96]},
+  "UNUSED":   {"color": "#4a5975", "max": [96, 96]},
+  "ICON":     {"color": "#304267", "exact": [48, 48]},
+  "PORTRAIT_IDLE":   {"fallback": "OPPONENT"},
+  "PORTRAIT_ACTION": {"fallback": "OPPONENT"},
+  "PORTRAIT_END":    {"fallback": "OPPONENT"}
+}

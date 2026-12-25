@@ -1,0 +1,17 @@
+; World space vertices and untextured face colours.
+.fvec camera[4]
+.constf one(1.0, 1.0, 1.0, 1.0)
+.out clip position
+.out tint color
+
+.proc main
+    mov r0.xyz, v0
+    mov r0.w, one
+    dp4 clip.x, camera[0], r0
+    dp4 clip.y, camera[1], r0
+    dp4 clip.z, camera[2], r0
+    dp4 clip.w, camera[3], r0
+    mov tint.xyz, v1
+    mov tint.w, one
+    end
+.end

@@ -1,0 +1,22 @@
+; Cooked source drink/number plane vertices with original cached texture UVs.
+.fvec camera[4]
+.fvec colour
+.fvec uv_transform
+.constf one(1.0,1.0,1.0,1.0)
+.out clip position
+.out tint color
+.out uv texcoord0
+.proc main
+    mov r0.xyz,v0
+    mov r0.w,one
+    dp4 clip.x,camera[0],r0
+    dp4 clip.y,camera[1],r0
+    dp4 clip.z,camera[2],r0
+    dp4 clip.w,camera[3],r0
+    mov tint,colour
+    mov r2,uv_transform
+    mul r1.xy,v1.xy,r2.xy
+    add uv.xy,r1.xy,r2.zw
+    mov uv.zw,one
+    end
+.end

@@ -1,0 +1,15 @@
+; Bloom passes operate in the native tilted framebuffer axes.
+.constf one(1.0,1.0,1.0,1.0)
+.constf plane(0.0,0.0,-0.5,1.0)
+.out clip position
+.out tint color
+.out uv texcoord0
+.out soft_uv texcoord1
+.proc main
+    mov clip.zw,plane
+    mov clip.xy,v0.xy
+    mov uv,v0.zwzw
+    mov soft_uv,v1.xyxy
+    mov tint,one
+    end
+.end

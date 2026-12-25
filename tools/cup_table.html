@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>酒鬼女神的酒馆 · 双屏选杯</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 29% 48%,#311827 0,transparent 58%),#100c13;color:#f8eef2;margin:0;font:15px/1.65 "Microsoft YaHei",sans-serif}
+main{min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(35px,5vw,86px);padding:25px 16px}
+button{font:inherit;color:inherit;background:none;cursor:pointer;border:0;padding:0;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ff9ebf;outline-offset:2px}
+#unit{width:min(55vw,73vh,800px);flex-shrink:0;user-select:none;-webkit-user-select:none}
+.screen{position:relative;aspect-ratio:5/3;background:black;box-shadow:0 0 0 1px #59414c,0 0 0 9px #0a080c,0 0 0 10px #392431;overflow:hidden}
+#lower{width:80%;aspect-ratio:4/3;margin:28px auto 0;container-type:inline-size}
+#unit.native{width:min(400px,94vw)}
+[hidden]{display:none!important}
+.fill{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+img{pointer-events:none}
+#chrome{clip-path:polygon(0 0,100% 0,100% 14%,0 14%,0 78%,100% 78%,100% 100%,0 100%)}
+#controls.old #chrome{clip-path:none}
+#controls.old #rail>*{visibility:hidden}
+#rail{position:absolute;inset:14% 0 24%;touch-action:none;cursor:grab}
+#rail.dragging{cursor:grabbing}
+#track{position:absolute;top:50%;left:12%;width:76%;height:0;pointer-events:none}
+#track img{position:absolute;left:0;bottom:-.4cqw;width:100%;height:4.1cqw}
+#track img+img{transform:scaleY(-1);bottom:auto;top:-.4cqw}
+#track::after{content:'';position:absolute;inset:-2.3cqw auto auto 50%;width:3cqw;height:4.6cqw;background:#80737f;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:translateX(-50%)}
+#marker{position:absolute;width:14%;top:50%;left:var(--x);transform:translate(-50%,-50%);transition:left 130ms ease-out;filter:drop-shadow(0 0 1.4cqw #00ffc354);pointer-events:none}
+#rail.dragging #marker{transition:none;filter:drop-shadow(0 0 2.5cqw #00ffbe99)}
+#controls button{position:absolute;touch-action:none}
+#controls button:active{background:#ffdfec17}
+#hand{inset:0 0 86% 69%}#look{inset:78% 66% 0 0}#pause{inset:78% 38% 0 36%}#confirm{inset:78% 0 0 66%}
+#shade{background:#040307ce;color:#faf0ef;display:grid;place-items:center;font-size:4.1cqw;pointer-events:none}
+#lower.wide #rail>*{visibility:hidden}
+#unit.dim #upper{filter:brightness(.5)}
+aside{width:min(330px,35vw)}
+.eyebrow{font-size:12px;letter-spacing:.2em;font-weight:bold;color:#ffacc8}
+h1{font:600 34px/1.25 "SimSun",serif;letter-spacing:.09em;margin:10px 0 24px}
+nav{display:flex;gap:30px;border-bottom:1px solid #503445}
+nav button{padding:4px 0 9px;color:#c9adba;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-pressed=true]{border-color:#ff1261;color:white}
+aside button:hover{color:#ffb7cb}
+#hint{min-height:5.4em;margin:18px 0;color:#e0ccd6}
+#hint b{font-weight:500;color:#6cf1cc}
+.flow{display:flex;align-items:center;gap:7px;font-size:14px;margin:0 0 22px;color:#ffd6e5;cursor:pointer}
+.flow input{margin:0;accent-color:#f40859;width:16px;height:16px}
+dl{font-size:14px;display:grid;grid-template-columns:max-content auto;gap:10px 15px;margin:0 0 22px}
+dt,dd{margin:0}dt{text-align:right}dd{color:#d9cad2}
+kbd{font:600 12px/1.6 Arial;display:inline-block;min-width:25px;padding:0 6px;border:1px solid #765866;border-bottom-width:2px;border-radius:4px;text-align:center;background:#241a23}
+footer{border-top:1px solid #503445;padding-top:16px;display:flex;gap:20px;align-items:center;font-size:13px}
+footer small{font-size:12px;color:#b79cae;margin-right:auto}footer button{white-space:nowrap}
+@media(max-width:830px){main{flex-direction:column;gap:40px}#unit{width:min(92vw,70vh)}aside{width:min(92vw,500px)}h1{font-size:27px}#hint{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<section id="unit" aria-label="3DS 双屏">
+  <div class="screen"><img class="fill" id="upper" alt="梵与三只酒杯"><video id="drink" muted playsinline hidden class="fill"></video></div>
+  <div class="screen" id="lower">
+    <div id="controls" class="fill">
+      <img id="mat" class="fill" alt=""><img id="chrome" class="fill" alt="">
+      <div id="rail" role="slider" aria-label="选杯" tabindex="0" aria-valuemin="1" aria-valuemax="3">
+        <div id="track" aria-hidden="true"><img alt=""><img alt=""></div>
+        <svg id="marker" aria-hidden="true" viewBox="0 0 48 42">
+          <path d="M1 21Q19 20 24 2Q29 20 47 21Q29 22 24 40Q19 22 1 21Z" fill="#0d0a15" stroke="#8a7b89" stroke-width="1.5"/>
+          <path d="M15 21L24 7L33 21L24 35Z" fill="#00f7ae"/>
+          <path d="M15 21L24 21V35Z" fill="#03bc90"/>
+          <path d="M24 7L33 21H24Z" fill="#78ffda"/>
+          <path d="M21 19L24 13L27 19L24 25Z" fill="#e4fffa"/>
+        </svg>
+      </div>
+      <button id="hand" aria-label="查看手牌"></button>
+      <button id="look" aria-label="按住查看状态"></button>
+      <button id="pause" aria-label="暂停菜单"></button>
+      <button id="confirm" aria-label="确定拿杯"></button>
+      <div class="fill" id="shade" hidden>松开返回</div>
+    </div>
+    <button id="back" class="fill" hidden aria-label="返回选杯"><img class="fill" id="sheet" alt=""></button>
+  </div>
+</section>
+<aside>
+  <div class="eyebrow">酒鬼女神的酒馆　/　3DS</div>
+  <h1>双屏选杯试样</h1>
+  <nav aria-label="下屏布局">
+    <button id="simple" aria-pressed="true">滑动选杯</button>
+    <button id="old" aria-pressed="false">现版杯垫</button>
+    <a href="../fam-preview/index.html" style="margin-left:auto;color:#ffacc8;text-decoration:none;padding-top:4px">梵诡演出 ↗</a>
+  </nav>
+  <p id="hint" aria-live="polite"></p>
+  <label class="flow"><input type="checkbox" id="third"> 模拟第三杯，结算后进入梵诡</label>
+  <dl>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>左右换杯，也可以轻点桌垫选位</dd>
+    <dt><kbd>A</kbd></dt><dd>确认拿杯</dd>
+    <dt><kbd>L</kbd></dt><dd>按住看全景，松开返回</dd>
+    <dt><kbd>B</kbd></dt><dd>查看手牌</dd>
+    <dt><kbd>Enter</kbd></dt><dd>查看 START 菜单</dd>
+  </dl>
+  <footer><small>400 × 240　/　320 × 240</small><button id="size">原始尺寸</button><button id="reset">重置</button></footer>
+</aside>
+</main>
+<script>
+const data=__CAPTURES__;
+const $=id=>document.getElementById(id);
+const unit=$('unit'), upper=$('upper'), rail=$('rail'), lower=$('lower'), controls=$('controls');
+$('mat').src=data.mat;
+for(const line of $('track').children)line.src=data.track;
+let index=1, old=false, mode='table', raf=0, drag=null, held=null, entered=0;
+const current=()=>data.slots[index];
+function show(frame){
+  cancelAnimationFrame(raf);
+  upper.src=frame;
+}
+// Only one sequence owns the top LCD. Fast swipes interrupt the old focus immediately.
+function play(frames,done,progress){
+  cancelAnimationFrame(raf);
+  const start=performance.now();
+  let last=-1;
+  function step(t){
+    const i=Math.max(0,Math.floor((t-start)*.03));
+    if(i>=frames.length){ done(); return; }
+    if(i!==last){upper.src=frames[i]; last=i; if(progress)progress(i)}
+    raf=requestAnimationFrame(step);
+  }
+  step(start);
+}
+function describe(){
+  const intro=old?'现版杯垫保留下屏的点数与问号。':'在桌垫任意处左右滑动，松手停在选中的杯位。';
+  $('hint').innerHTML=({
+    table:intro+(index===1?'中杯已查验，上屏酒牌显示<b>地狱味美思</b>。':'这杯还未查验，上屏保留问号。'),
+    wide:'全景显示本轮三瓶酒的度数，杯下花纹标出已查验的中杯。松开回到原位。',
+    take:!$('drink').hidden?'正在回放饮酒和点数结算。此处假定梵此前已经喝下两杯。':'正在回放模拟器里的拿杯与碰杯动作，结束后自动回到选杯。',
+    hand:'这局已用掉「查验」，暂时没有手牌。点下屏或按 B 返回选杯。',
+    pause:'暂停菜单仅供预览。点下屏或按回车键返回选杯。'
+  })[mode];
+  unit.dataset.mode=mode;
+}
+function select(i,animate=true){
+  if(mode!=='table')return;
+  const changed=i!==index;
+  index=i;
+  const shot=current();
+  $('chrome').src=shot.lower;
+  rail.setAttribute('aria-valuenow',i+1);
+  rail.setAttribute('aria-valuetext','左中右'[i]+'杯');
+  if(!drag)marker(i);
+  if(!animate)show(shot.top);
+  else if(changed)play(shot.focus,()=>show(shot.top));
+  describe();
+}
+const drink=$('drink');
+function readScenario(){ $('third').checked=location.hash==='#third' }
+readScenario();
+window.addEventListener('hashchange',readScenario);
+window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+function stopReplay(){
+  drink.pause();
+  drink.hidden=true;
+  drink.onended=drink.onerror=null;
+  $('third').disabled=false;
+}
+function restore(){
+  stopReplay();
+  mode='table'; held=null;endDrag();
+  unit.classList.remove('dim');
+  lower.classList.remove('wide');
+  $('back').hidden=$('shade').hidden=true;
+  controls.hidden=false;
+  select(index,false);
+}
+function layout(compare){
+  old=compare;
+  $('simple').setAttribute('aria-pressed',!old);
+  $('old').setAttribute('aria-pressed',old);
+  controls.classList.toggle('old',old);
+  restore();
+}
+function modal(name){
+  if(mode===name){restore();return}
+  if(mode!=='table'||drag!==null)return;
+  mode=name;
+  show(current().top);
+  $('sheet').src=data[name];
+  $('back').hidden=false;
+  controls.hidden=true;
+  unit.classList.toggle('dim',name==='pause');
+  describe();
+}
+function take(){
+  if(mode!=='table'||drag!==null)return;
+  mode='take'; controls.hidden=true;
+  describe();
+  if(!$('third').checked){play(current().take,restore);return}
+  show(current().top);
+  drink.hidden=false;
+  $('third').disabled=true;
+  describe();
+  drink.onended=()=>{if(mode==='take')location.href='../fam-preview/index.html'};
+  drink.src='drink-'+index+'.webm';
+  drink.play().catch(()=>{
+    if(drink.hidden)return;
+    restore();
+    $('hint').textContent='无法播放饮酒片段。可从「梵诡演出」直接查看。';
+  });
+}
+function look(key){
+  if(mode!=='table'||drag!==null)return;
+  mode='wide';held=key;entered=0;
+  $('shade').hidden=false;lower.classList.add('wide');
+  describe();
+  play(current().enter,()=>show(current().wide),i=>entered=i);
+}
+function release(key){
+  if(mode!=='wide'||held!==key)return;
+  const shot=current(), frames=entered<shot.enter.length-1 ? shot.enter.slice(0,entered+1).reverse() : shot.leave;
+  restore();
+  play(frames,()=>show(shot.top));
+}
+function marker(slot){
+  rail.style.setProperty('--x',(50+28*(slot-1))+'%');
+}
+function endDrag(){
+  drag=null;
+  rail.classList.remove('dragging');
+  marker(index);
+}
+// A tap seeks directly. A stroke can begin anywhere without moving the
+// current focus to the initial contact point. Distances are in LCD pixels.
+function moveDrag(e){
+  const x=(e.clientX-drag.left)*drag.scale;
+  if(!drag.moving&&Math.abs(x-drag.start)<7)return;
+  drag.moving=true;
+  const value=Math.max(0,Math.min(2,drag.value+(x-drag.last)/58));
+  drag.last=x;
+  drag.value=value;
+  marker(value);
+  // Keep a small dead band between slots to avoid rapid board flips.
+  if(Math.abs(value-index)>.56)select(Math.round(value));
+}
+rail.onpointerdown=e=>{
+  if(mode!=='table'||e.button!==0||drag!==null)return;
+  const {left,width}=rail.getBoundingClientRect(),scale=320/width,start=(e.clientX-left)*scale;
+  drag={id:e.pointerId,left,scale,start,last:start,value:index,moving:false};
+  rail.setPointerCapture(e.pointerId);
+  rail.classList.add('dragging');
+};
+rail.onpointermove=e=>{if(e.pointerId===drag?.id)moveDrag(e)};
+rail.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return;
+  moveDrag(e);
+  const tap=drag.start;
+  const moved=drag.moving;
+  endDrag();
+  if(!moved)select(Math.max(0,Math.min(2,Math.round(1+(tap-160)/89.6))));
+};
+rail.onpointercancel=rail.onlostpointercapture=e=>{if(e.pointerId===drag?.id)endDrag()};
+$('look').onpointerdown=e=>{
+  if(e.button===0){e.currentTarget.setPointerCapture(e.pointerId);look(e.pointerId)}
+};
+$('look').onpointerup=$('look').onpointercancel=$('look').onlostpointercapture=e=>release(e.pointerId);
+$('simple').onclick=()=>layout(false);
+$('old').onclick=()=>layout(true);
+$('confirm').onclick=take;
+$('hand').onclick=()=>modal('hand');
+$('pause').onclick=()=>modal('pause');
+$('back').onclick=restore;
+$('reset').onclick=()=>{index=1;restore()};
+$('size').onclick=e=>{e.target.textContent=unit.classList.toggle('native')?'适应窗口':'原始尺寸'};
+window.addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  if(!['arrowleft','arrowright','a','b','l','escape','enter'].includes(key)||e.ctrlKey||e.altKey||e.metaKey)return;
+  e.preventDefault();
+  if(e.repeat&&!key.startsWith('arrow'))return;
+  if(key==='escape')restore();
+  if(key==='l')look('l');
+  if(key==='a')take();
+  if(key==='b')modal('hand');
+  if(key==='enter')modal('pause');
+  if(key.startsWith('arrow')&&drag===null)select((index+(key==='arrowleft'?2:1))%3);
+});
+window.addEventListener('keyup',e=>{if(e.key.toLowerCase()==='l')release('l')});
+window.addEventListener('blur',()=>{endDrag();if(mode==='wide')restore()});
+layout(false);
+</script>
+</html>

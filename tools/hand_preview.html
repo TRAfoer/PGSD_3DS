@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>酒鬼女神的酒馆 · 双屏对局试样</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fbeced;background:radial-gradient(ellipse at 32% 47%,#301929 0,transparent 58%),#100d14;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(36px,5vw,90px);padding:24px 16px}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;touch-action:manipulation}button:focus-visible{outline:2px solid #ffc8d9;outline-offset:2px}
+#unit{width:min(55vw,73vh,800px);flex-shrink:0;position:relative;filter:drop-shadow(0 12px 28px #0007)}
+.screen{position:relative;aspect-ratio:5/3;background:#080609;box-shadow:0 0 0 1px #59414c,0 0 0 9px #0a080c,0 0 0 10px #392431;overflow:hidden}
+#bottom{width:80%;aspect-ratio:4/3;margin:28px auto 0;container-type:inline-size}
+#upper,#real,#mat,#scene{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}#scene{font-size:3.75cqw;isolation:isolate}#real{z-index:9}
+.screen:first-child{container-type:inline-size}
+#info,#round{position:absolute;background-size:100% 100%;text-align:center;color:white}
+#info{left:2.2%;top:2.1%;width:29.1%;height:9.6%;padding-right:6%;font:600 4cqw/1.88 Arial,sans-serif}
+#round{right:1.6%;top:5%;width:35%;height:6.7%;font:600 2.5cqw/1.55 "Microsoft YaHei",sans-serif;color:#180e17}
+#round span{display:block;color:#fff;font:600 2.6cqw/2 Arial,sans-serif;text-shadow:0 1px 3px black}
+#hand{position:absolute;inset:0;isolation:isolate}#hand button{position:absolute;translate:calc(-50% + var(--push,0%)) -50%;rotate:var(--angle);filter:drop-shadow(1px 4px 3px #000b);transition:translate .18s cubic-bezier(.22,.75,.25,1),transform .18s cubic-bezier(.22,.75,.25,1),filter .14s,rotate .18s;transform:translateY(0) scale(1);transform-origin:50% 50%}
+#hand canvas{width:100%;display:block}#hand button:focus-visible{outline-offset:-3px}
+@media(hover:hover){#hand button:hover{filter:brightness(1.22)}}
+#hand button.on{rotate:0deg;transform:translateY(var(--lift)) scale(1.08);filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #fa276a)}
+#actions{position:absolute;bottom:3.6%;height:16.7%;display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:bold;color:white}
+#actions button{position:relative;height:100%;width:33%;background-size:100% 88%;background-position:center;background-repeat:no-repeat;text-shadow:0 1px 3px #13000b}
+#actions button:hover{filter:brightness(1.35)}#actions button:active{translate:0 1px}
+#actions #left{background-color:transparent;background-size:100% 86%;translate:-1% 0;padding-left:3%;font-size:3.9cqw}
+#actions #duel{rotate:-4deg;translate:2% 0;padding-right:3%;font-size:4.7cqw}
+#actions #settings{width:22%;height:75%;background-size:39% 56%;background-position:left center;text-align:right;font:700 3cqw/1 Arial,sans-serif;color:#eddfdf}
+kbd{display:inline-block;min-width:5cqw;border:1px solid #eee0e7;box-shadow:0 1px #f9ecf4;border-radius:1cqw;font:700 3.2cqw/1.16 Arial,sans-serif;text-align:center;margin-right:1.6cqw}
+#settings kbd{margin:0;padding:.4cqw .8cqw;font-size:2.85cqw;box-shadow:none}
+#bottom.wide #hand,#bottom.wide #info{filter:brightness(.28);pointer-events:none}
+#bottom.wide #duel,#bottom.wide #settings{visibility:hidden}
+#actions #left{touch-action:none;user-select:none}
+#bottom.wide #left{color:#7af9cf}
+#tip{position:absolute;inset:auto 5% 4%;padding:1.3% 2% 1.6%;background-size:100% 100%;font-size:clamp(10px,2.7cqw,20px);text-align:center;color:#fff;text-shadow:0 1px 3px #000;cursor:pointer}
+#tip strong{display:block;color:#52efb3;letter-spacing:.08em;margin-bottom:1%}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#hand button{transition:none}}
+aside{width:308px;flex-shrink:0}small{display:block;color:#e498b6;letter-spacing:.18em;font:600 12px/1.5 "Microsoft YaHei",sans-serif}h1{font:600 34px/1.35 "SimSun",serif;letter-spacing:.09em;margin:10px 0 23px}
+nav{display:flex;gap:20px;border-bottom:1px solid #614454;margin-bottom:21px}nav button{color:#ba9cae;border-bottom:2px solid transparent;padding:0 1px 10px;white-space:nowrap}
+nav button[aria-pressed=true]{border-color:#ff337a;color:white}
+#adjust{margin:10px 0 22px}#adjust header{display:flex;justify-content:space-between;align-items:center;color:#e8cfdb;font-size:14px}
+#count{display:flex;gap:5px;margin:13px 0}#count button{width:100%;aspect-ratio:1;border-radius:5px;border:1px solid #553946;font:17px Georgia,serif}
+#count button[aria-pressed=true]{background:#962041;border-color:#fe5687}#count button:hover,#again:hover{background:#62233e}
+#shuffle{font-size:13px;color:#ff97b9}#again{width:100%;padding:10px 20px;border:1px solid #a95579;border-radius:5px;margin-bottom:16px}
+p{color:#c4aebb;line-height:1.85;margin:9px 0 18px;font-size:14px;min-height:78px}footer{border-top:1px solid #432e40;padding-top:15px;display:flex;justify-content:space-between;align-items:center;color:#af93a7;font-size:12px}
+#native{font-size:12px;color:#ffe3e9}.native #unit{width:min(400px,92vw)}
+@media(max-width:850px){main{flex-direction:column;gap:35px;padding-top:24px}#unit{width:min(91vw,530px)}aside{width:min(90vw,420px)}h1{font-size:24px;margin:5px 0 12px}nav{margin-bottom:10px}p{min-height:50px}}
+#slots{position:absolute;inset:23% 6.4% 33%;display:flex;touch-action:none;align-items:center;user-select:none}
+#slots button{flex:1;height:96%;position:relative;-webkit-tap-highlight-color:transparent;touch-action:none}
+.pad{display:grid;place-content:center;position:absolute;left:50%;top:50%;translate:-50% -50%;width:96%;aspect-ratio:1;transition:transform .12s;isolation:isolate}
+.pad:before{position:absolute;inset:0;content:"";background:center/100% var(--ring) no-repeat;filter:sepia(.18) brightness(.9);z-index:-1}
+.pad:after{position:absolute;inset:19%;border-radius:50%;content:"";background:radial-gradient(#442d45aa,#27192d55 75%);z-index:-2}
+.pad b{font:bold 11.5cqw/1 Georgia,serif;color:#fff9d5;text-shadow:-1px -1px 1px #160d0d,2px 2px 2px black}
+#slots button.on .pad{transform:translateY(-4%) scale(1.09)}
+#slots button.on .pad:before{background:#ff3779;mask:var(--ring) center/contain;filter:none}
+#slots button.on .pad:after{background:radial-gradient(#70123f,#2e0c22);box-shadow:0 0 3cqw #ff0b635e}
+#slots button.on:after{position:absolute;content:"";width:47%;height:4.5%;background:var(--stroke) center/100% 100%;bottom:5%;left:26.5%}
+#slots button[data-ok=true] .pad b{color:#7af9cf}
+#slots button.on .pad b{color:white}
+#return{position:absolute;right:2%;top:2.4%;width:27%;height:9.4%;background:center/100% 100% var(--status);font-size:3.4cqw}
+#prompt{position:absolute;left:0;right:0;bottom:23%;font-size:4cqw;letter-spacing:.12em;text-align:center;text-shadow:1px 1px 2px #000}
+#board{position:absolute;left:74.9%;top:31.8%;width:22.5%;height:43.8%;perspective:250px;transform:rotate(-1deg)}
+#back{position:absolute;inset:0;transform:rotateY(90deg);transform-origin:center;transition:transform 150ms ease-in;background:#080508;border:1.4cqw solid #230d16;box-shadow:0 0 0 .36cqw #0f0508,inset 0 0 0 .3cqw #100b12;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe7ce;font-size:2.8cqw;font-weight:bold}
+#board.flip #back{transform:rotateY(0);transition:transform 160ms ease-out}
+#back canvas{width:65%;margin-bottom:3%}#back img{width:88%;height:3%;margin-bottom:5%}
+#picked{position:absolute;top:73%;width:5%;height:1.5%;transform:translateX(-50%);background:center/100% 100% var(--stroke)}
+#bottom.wide #cupInput{filter:brightness(.28);pointer-events:none}
+#bottom.cups #duel{font-size:4cqw}
+#unit img{pointer-events:none}
+nav{justify-content:space-between;gap:0}
+@media(prefers-reduced-motion:reduce){#board #back,.pad{transition:none}}
+</style>
+<main data-start="mock">
+ <section id="unit" aria-label="双屏预览">
+  <div class="screen"><img id="upper" alt="上屏酒馆"><div id="round">地狱的99场对决　轮 18<span>TURN 1</span></div><div id="picked" hidden></div><div id="board" hidden><div id="back"><canvas id="bottle" width="64" height="64"></canvas><img id="line" alt=""><span>地狱味美思</span></div></div><div id="tip" hidden><strong></strong><span></span></div></div>
+  <div class="screen" id="bottom"><div id="scene"><img id="mat" alt=""><div id="info">859</div>
+  <div id="hand"></div>
+  <div id="cupInput" hidden><button id="return"><kbd>B</kbd>手牌</button><div id="slots" aria-label="选杯"></div><div id="prompt">选吧</div></div>
+  <div id="actions"><button id="left" aria-keyshortcuts="L" title="按住查看状态，松开返回"><kbd>L</kbd><span>查看状态</span></button><button id="settings" aria-label="设置" aria-keyshortcuts="Enter" title="按 START 打开设置（预览用回车键）"><kbd>START</kbd></button><button id="duel">对决</button></div></div>
+  <img id="real" hidden alt="模拟器下屏"></div>
+ </section>
+ <aside>
+  <small>酒鬼女神的酒馆　/　3DS</small>
+  <h1>双屏对局试样</h1>
+  <nav><button id="mock">手牌</button><button id="cups">选杯</button><button id="draw">入手回放</button><button id="rack">展示酒瓶</button></nav>
+  <section id="adjust"><header>手牌数量<button id="shuffle">↻　重新摆放</button></header><div id="count"></div></section>
+  <button id="again" hidden>重新播放</button>
+  <p id="copy" aria-live="polite"></p>
+  <footer><span>上屏 400 × 240　下屏 320 × 240</span><button id="native">原始尺寸</button></footer>
+ </aside>
+</main>
+<script>
+const {art,cards,replay}=/*ASSETS*/;
+const $=id=>document.getElementById(id);
+const faces=new Image();faces.src=art.card_faces;
+for(const [id,k] of Object.entries({left:'status',duel:'duel',settings:'pause',tip:'memo',info:'money',round:'band'})) $(id).style.backgroundImage='url('+art[k]+')';
+$('mat').src=art.lcd_table;
+let n=7,wide=false,active=-1,mode='mock',timer,seed=548;
+const ids=[4,0,2,1,7,5,3];
+const cupMsg='点按杯垫或左右滑动换杯。示例中间一杯已查验，稍停后酒牌会翻面。按住 L 看全景，按 B 回到手牌。';
+const msg='点牌或按左右键试选，邻牌会向两边让开。再点一次收回。按住 L 看全景，点「对决」切换到选杯。';
+function tip(title,text){
+ $('tip').hidden=!title;$('tip').querySelector('strong').textContent=title||'';$('tip').querySelector('span').textContent=text||'';
+}
+// Keep DOM paint and hit order fixed. Open a slot after the selected
+// card instead of flipping the stack on its right every time focus moves.
+function stepFor(width){return Math.min(width+3,(282-width)/Math.max(1,n-1))}
+function pushFor(j,i,width){
+ if(i<0||n===1)return 0;
+ if(n<=3)return Math.sign(j-i)*14/(1+.32*(Math.abs(j-i)-1));
+ if(i===n-1)return j===i?0:-8-6*j/(n-2);
+ const span=300-width,slot=width*1.04+7;
+ const pitch=(span-slot)/(n-2);
+ return -9+(pitch-stepFor(width))*j+(j>i?slot-pitch:0);
+}
+function select(i){
+ active=i;tip();
+ const width=cardWidth();
+ [...$('hand').children].forEach((b,j)=>{
+  b.style.setProperty('--push',100*pushFor(j,i,width)/width+'%');
+  b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i);
+ });
+ if(i>=0){const [name,desc]=cards[ids[i]];tip(name+'  Lv. 1',desc[0]);}
+}
+function cardWidth(){return n>5?76:80}
+function layout(){
+ select(-1);$('hand').replaceChildren();
+ let state=seed;const rand=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+ if(wide)releaseStatus();
+ const width=cardWidth(),step=stepFor(width);
+ const span=step*(n-1)/2;
+ // A shallow arc with a tangent of +/-5 degrees at the ends. Deal jitter
+ // is seeded once per arrangement, independent of the active index.
+ for(let i=0;i<n;i++){
+    let id=ids[i],b=document.createElement('button'),c=document.createElement('canvas');
+    c.width=90;c.height=160;c.getContext('2d').drawImage(faces,id%5*90,Math.floor(id/5)*160,90,160,0,0,90,160);
+    b.append(c);b.setAttribute('aria-label',cards[id][0]);b.title=cards[id][0];
+    b.style.width=width/3.2+'%';
+    const u=n===1?0:2*i/(n-1)-1;
+    const x=160+u*span+(rand()-.5)*2.5;
+    const y=109+span*Math.tan(Math.PI/36)*u*u/2+(rand()-.5)*4.5;
+    const tilt=u*5+(rand()-.5)*(Math.abs(u)===1 ? .85 : 2.6);
+    const h=width*112/63, clearance=(x+pushFor(i,i,width)<145?30:17)+h*.54;
+    b.style.left=x/3.2+'%';
+    b.style.top=y/2.4+'%';
+    b.style.setProperty('--angle',tilt+'deg');
+    b.style.setProperty('--lift',100*Math.max(-9,clearance-y)/h+'%');
+    b.onclick=()=>select(active===i?-1:i);b.setAttribute('aria-pressed','false');
+    $('hand').append(b);
+ }
+ [...$('count').children].forEach((b,i)=>b.setAttribute('aria-pressed',i+1===n));
+ $('copy').textContent=msg;
+}
+const tabs=['mock','cups','draw','rack'],positions=['左','中','右'];
+for(const key of ['ring','stroke','status'])$('unit').style.setProperty('--'+key,'url('+art[key]+')');
+$('line').src=art.line;
+const icons=new Image();icons.src=art.draw_sources;
+icons.decode().then(()=>$('bottle').getContext('2d').drawImage(icons,64,0,64,64,0,0,64,64));
+let pos=0,inspected=-1,anim,flip,drag=null,playing=null;
+const reverse={wide:'back',back:'wide',handWide:'handBack',handBack:'handWide'};
+function rest(){
+ if(mode==='mock')return wide?art.handPano:art.table;
+ return wide?art.pano:art.cups[pos];
+}
+function markers(){
+ clearTimeout(flip);
+ const i=wide?inspected:pos,visible=mode==='cups'&&i>=0;
+ $('board').hidden=$('picked').hidden=!visible;
+ $('picked').style.left=(wide?[39.5,50,60.5]:[38.5,50,61.5])[i]+'%';
+ $('picked').style.top=wide?'83.5%':'72.4%';
+ if(visible&&i===1)flip=setTimeout(()=>$('board').classList.add('flip'),280);
+ else $('board').classList.remove('flip');
+}
+function stopMotion(){
+ cancelAnimationFrame(anim);clearTimeout(flip);anim=0;playing=null;
+ $('board').classList.remove('flip');$('board').hidden=$('picked').hidden=true;
+}
+function camera(key){
+ // Reverse the actual samples already shown when L is released mid-transition.
+ const old=playing;
+ stopMotion();
+ const rewind=old&&old.key===reverse[key];
+ const frames=rewind?old.frames:art.motion[key],start=performance.now();
+ const direction=rewind?-old.direction:1,from=rewind?old.i:0;
+ playing={key,frames,direction,i:from};
+ // In the captured dialogue shot the subtitle uses the same space as the round.
+ $('round').hidden=wide||key==='cups'||key==='mock';
+ function step(now){
+   const i=from+direction*Math.floor(Math.max(0,now-start)*.03);
+   if(frames&&i>=0&&i<frames.length){
+     playing.i=i;
+     $('upper').src=frames[i];anim=requestAnimationFrame(step);
+   }else{
+     anim=0;playing=null;$('round').hidden=wide;$('upper').src=rest();markers();
+   }
+ }
+ if((rewind&&direction===-1&&!from)||matchMedia('(prefers-reduced-motion: reduce)').matches)step(start+2000);
+ else step(start);
+}
+function updateCup(){
+ [...$('slots').children].forEach((b,j)=>{
+  b.classList.toggle('on',j===pos);b.setAttribute('aria-pressed',j===pos);
+ });
+}
+function choose(i){
+ if(mode!=='cups')return;
+ if(wide)inspected=i;
+ else {tip();pos=i;updateCup()}
+ if(!anim){$('upper').src=rest();markers()}
+}
+function view(to,animate=true){
+ const previous=mode,wasWide=wide;
+ clearInterval(timer);stopMotion();tip();held.clear();wide=false;drag=null;mode=to;
+ const cups=to==='cups',play=cups||to==='mock';
+ $('bottom').classList.remove('wide');$('bottom').classList.toggle('cups',cups);
+ $('left').querySelector('span').textContent='查看状态';$('left').setAttribute('aria-pressed',false);
+ $('hand').inert=$('cupInput').inert=false;
+ $('hand').hidden=cups;$('cupInput').hidden=!cups;
+ $('duel').innerHTML=cups?'<kbd>A</kbd>确定':'对决';
+ $('round').hidden=!play;
+ for(const id of tabs)$(id).setAttribute('aria-pressed',id===to);
+ $('adjust').hidden=to!=='mock';$('again').hidden=to!=='draw';$('real').hidden=play;$('scene').hidden=!play;
+ if(play){
+   if(!$('hand').childElementCount)layout();
+   if(cups){updateCup();$('copy').textContent=cupMsg}
+   else{select(active);$('copy').textContent=msg}
+   camera(animate&&!wasWide&&previous!==to&&['mock','cups'].includes(previous)?to:null);
+   return;
+ }
+ if(to==='rack'){$('upper').src=art.rack;$('real').src=art.offer;$('copy').textContent='模拟器截图 · 挑战加成移到上屏酒瓶下方。下屏保留换酒、确认和现有手牌入口。';return}
+ $('copy').textContent='模拟器采样回放 · 结算后上屏回到梵，下屏展示本次获得的牌。酒杯和酒瓶各翻出一张新牌，交错落在旧牌旁。';
+ let i=0;function step(){const pair=replay[i++];$('upper').src=pair[0];$('real').src=pair[1];if(i===replay.length)clearInterval(timer)}
+ step();timer=setInterval(step,1000/30);
+}
+for(let i=1;i<=7;i++){let b=document.createElement('button');b.textContent=i;b.onclick=()=>{n=i;layout()};$('count').append(b)}
+$('shuffle').onclick=()=>{seed=Math.random()*4294967296;layout()};
+$('native').onclick=()=>{$('native').textContent=document.body.classList.toggle('native')?'适应窗口':'原始尺寸'};
+$('tip').onclick=()=>mode==='mock'?select(-1):tip();
+const held=new Set();
+function releaseStatus(){
+ held.clear();setStatus(false);
+}
+function holdStatus(source,down){
+ if(down)held.add(source);else held.delete(source);
+ setStatus(held.size>0);
+}
+function setStatus(show){
+ if(wide===show)return;
+ const cups=mode==='cups';
+ wide=show;inspected=-1;
+ $('round').hidden=wide;
+ $('bottom').classList.toggle('wide',wide);
+ $('hand').inert=$('cupInput').inert=wide;
+ $('left').querySelector('span').textContent=wide?'松开返回':'查看状态';
+ $('left').setAttribute('aria-pressed',wide);
+ $('tip').hidden=wide||!$('tip').querySelector('strong').textContent;
+ $('copy').textContent=wide?'状态全景 · 左边是本轮酒品，右边是双方酒量。'+(cups?'左右键查看已查验的酒，松开即返回。':'三杯尚未查验，松开即返回。'):(cups?cupMsg:msg);
+ camera(cups?(wide?'wide':'back'):(wide?'handWide':'handBack'));
+}
+for(let i=0;i<3;i++){
+ const b=document.createElement('button');b.dataset.ok=i===1;
+ b.innerHTML='<span class="pad"><b>'+(i===1?'1':'?')+'</b></span>';
+ b.setAttribute('aria-label',positions[i]+'杯，'+(i===1?'度数 1':'未查验'));
+ b.onclick=e=>{if(e.detail===0)choose(i)};$('slots').append(b);
+}
+function sample(e){
+ const r=$('slots').getBoundingClientRect();
+ if(e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right){
+  const i=Math.min(2,Math.floor(3*(e.clientX-r.left)/r.width));
+  if(i!==(wide?inspected:pos)||e.type==='pointerdown')choose(i);
+ }
+}
+$('slots').onpointerdown=e=>{if(!e.isPrimary)return;drag=e.pointerId;$('slots').setPointerCapture(drag);sample(e)};
+$('slots').onpointermove=e=>{if(drag===e.pointerId)sample(e)};
+$('slots').onpointercancel=$('slots').onpointerup=()=>drag=null;
+$('bottom').addEventListener('pointerdown',e=>{if(wide&&mode==='cups')sample(e)});
+const left=$('left');
+left.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ left.setPointerCapture(e.pointerId);
+ holdStatus(e.pointerId,true);
+};
+left.onpointerup=left.onpointercancel=left.onlostpointercapture=e=>holdStatus(e.pointerId,false);
+left.onkeydown=e=>{
+ if(e.key===' '||e.key==='Enter'){
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat)holdStatus(e.key,true);
+ }
+};
+left.onblur=()=>{holdStatus(' ',false);holdStatus('Enter',false)};
+document.onkeyup=e=>holdStatus(e.key.toLowerCase()==='l'?'l':e.key,false);
+window.addEventListener('blur',releaseStatus);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseStatus()});
+$('return').onclick=()=>view('mock');
+$('duel').onclick=()=>mode==='mock'?view('cups'):tip('已选'+positions[pos]+'杯','预览到此为止，点击杯垫重新试选。');
+$('settings').onclick=()=>{
+ if(!$('tip').hidden&&$('tip').querySelector('strong').textContent==='设置'){
+  if(mode==='mock')select(active);else tip();
+ }else tip('设置','按 START 或回车返回');
+};
+for(const id of tabs)$(id).onclick=()=>view(id);
+$('again').onclick=()=>view('draw');
+document.onkeydown=e=>{
+ if(!['mock','cups'].includes(mode)||e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),back=k==='b'||k==='escape';
+ if(k==='arrowright'||k==='arrowleft'){
+  e.preventDefault();const d=k==='arrowleft'?-1:1;
+  if(mode==='cups')choose(((wide&&inspected>=0?inspected:pos)+3+d)%3);
+  else if(!wide)select((Math.max(0,active)+n+d)%n);
+  return;
+ }
+ if(e.repeat)return;
+ if(k==='l'){e.preventDefault();holdStatus('l',true);return}
+ if(back&&wide){releaseStatus();return}
+ if(wide)return;
+ if(k==='enter'){e.preventDefault();$('settings').click()}
+ if(back){if(mode==='mock')select(-1);else view('mock')}
+ if(k==='a')$('duel').click();
+};
+faces.decode().then(()=>view(document.querySelector('main').dataset.start,false));
+</script>
+</html>
