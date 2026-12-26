@@ -5,7 +5,7 @@
     "file": "pgsd-home-test.unistore",
     "url": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@unistore-test/pgsd-home-test.unistore",
     "version": 3,
-    "revision": 3
+    "revision": 4
   },
   "storeContent": [
     {
@@ -13,7 +13,7 @@
         "title": "PGSD 3DS - HOME test",
         "author": "TRAfoer",
         "version": "v1.0.21-test.2",
-        "description": "New 3DS / New 2DS XL only. Original PGSD v1.0.21 CIA. Requires Luma game patching. Remove test.1 first. Remove test.2 before updating the game.",
+        "description": "Install test.2 only on the original v1.0.21 CIA (New 3DS / New 2DS XL, Luma game patching). Remove old patches before upgrading. Use option 4 only if both are installed.",
         "console": [
           "3DS"
         ],
@@ -62,6 +62,21 @@
         {
           "type": "deleteFile",
           "file": "sdmc:/luma/titles/000400000D7A5100/code.bps"
+        }
+      ],
+      "4 Remove both patches": [
+        {
+          "type": "promptMessage",
+          "name": "Remove both PGSD v1.0.21 test patches",
+          "message": "Delete test.1 (code.bps) and test.2 (exheader.bin)? Cancel if either file is missing or belongs to another mod. For one patch use 2 or 3."
+        },
+        {
+          "type": "deleteFile",
+          "file": "sdmc:/luma/titles/000400000D7A5100/code.bps"
+        },
+        {
+          "type": "deleteFile",
+          "file": "sdmc:/luma/titles/000400000D7A5100/exheader.bin"
         }
       ]
     }
