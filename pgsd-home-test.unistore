@@ -5,15 +5,15 @@
     "file": "pgsd-home-test.unistore",
     "url": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@unistore-test/pgsd-home-test.unistore",
     "version": 3,
-    "revision": 2
+    "revision": 3
   },
   "storeContent": [
     {
       "info": {
         "title": "PGSD 3DS - HOME test",
         "author": "TRAfoer",
-        "version": "v1.0.21-test.1",
-        "description": "PGSD v1.0.21 CIA only. HOME/sleep gyro test. Requires Luma game patching. Remove before changing the base game.",
+        "version": "v1.0.21-test.2",
+        "description": "New 3DS / New 2DS XL only. Original PGSD v1.0.21 CIA. Requires Luma game patching. Remove test.1 first. Remove test.2 before updating the game.",
         "console": [
           "3DS"
         ],
@@ -21,32 +21,43 @@
           "game"
         ],
         "installed_files": [
-          "sdmc:/luma/titles/000400000D7A5100/code.bps"
+          "sdmc:/luma/titles/000400000D7A5100/exheader.bin"
         ],
-        "last_updated": "2026-12-26 at 04:11 (UTC)"
+        "last_updated": "2026-12-26 at 10:31 (UTC)"
       },
-      "1 Install": [
+      "1 Install test.2": [
         {
           "type": "promptMessage",
-          "name": "Install v1.0.21-test.1",
-          "message": "Only for the original PGSD v1.0.21 CIA. Other builds may crash. Back up existing PGSD code patches and remove them first. Install?"
+          "name": "Install New 3DS ExHeader v1.0.21-test.2",
+          "message": "New 3DS / New 2DS XL with original PGSD v1.0.21 CIA only. Remove test.1 first. Cancel if another exheader.bin or code patch exists. Install?"
         },
         {
           "type": "downloadFile",
-          "file": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@368a8c530f840eee33447ceb84ca7c4b8a810ebb/pgsd-3099cf4d68abdbe0.bps",
-          "output": "sdmc:/luma/titles/000400000D7A5100/code.bps.part"
+          "file": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@ab1c3f8df6996572b6937a73d9683b1bae8d1ad3/pgsd-exheader-70f28cf6627c409a.bin",
+          "output": "sdmc:/luma/titles/000400000D7A5100/exheader.bin.pgsd-test2.part"
         },
         {
           "type": "move",
-          "old": "sdmc:/luma/titles/000400000D7A5100/code.bps.part",
-          "new": "sdmc:/luma/titles/000400000D7A5100/code.bps"
+          "old": "sdmc:/luma/titles/000400000D7A5100/exheader.bin.pgsd-test2.part",
+          "new": "sdmc:/luma/titles/000400000D7A5100/exheader.bin"
         }
       ],
-      "2 Remove": [
+      "2 Remove test.2": [
         {
           "type": "promptMessage",
-          "name": "Remove v1.0.21-test.1",
-          "message": "Remove PGSD code.bps? Only confirm if it is this test patch."
+          "name": "Remove ExHeader v1.0.21-test.2",
+          "message": "Delete PGSD exheader.bin? Confirm only if the file belongs to test.2. This leaves code.bps untouched."
+        },
+        {
+          "type": "deleteFile",
+          "file": "sdmc:/luma/titles/000400000D7A5100/exheader.bin"
+        }
+      ],
+      "3 Remove test.1": [
+        {
+          "type": "promptMessage",
+          "name": "Retire gyro patch before test.2",
+          "message": "Delete PGSD code.bps? Confirm only if it is the old test.1 gyro patch. Skip this step if you never installed test.1."
         },
         {
           "type": "deleteFile",
