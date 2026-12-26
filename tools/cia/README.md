@@ -6,7 +6,11 @@
 
 ## 512 MB 以内的独立版
 
-本地构建输出 `build/full/checks/dual-touch/cia/compact512/PGSD_3DS_Compact512.cia`。[项目 v1.0.21 发布包](https://github.com/TRAfoer/PGSD_3DS/releases/tag/v1.0.21) 解出的是 `酒鬼v18.cia`，内部 TitleVersion 为 `1.0.5 (1029)`。与精简版 1.0.2 共用 Title ID、存档位置和音视频资源。构建时校验成品不超过 512,000,000 字节。
+**从 v1.0.21 测试版升级前，请先撤回测试补丁。** 在 Universal-Updater 的 PGSD HOME Test 商店按已安装版本选择「3 Remove test.1」或「2 Remove test.2」。手动安装时，只移走 `/luma/titles/000400000D7A5100/` 中属于旧测试版的 `code.bps` 或 `exheader.bin`。安装新版前请备份 `/3ds/PGSD_3DS/`。
+
+本地构建输出 `build/full/checks/dual-touch/cia/compact512/PGSD_3DS_Compact512.cia`。[项目 v1.0.22 发布包](https://github.com/TRAfoer/PGSD_3DS/releases/tag/v1.0.22) 解出的是 `酒鬼v22.cia`，内部 TitleVersion 为 `1.0.6 (1030)`。沿用原有 Title ID 和存档位置。构建时校验成品不超过 512,000,000 字节。
+
+New 3DS 系列使用 124 MB 应用内存、804 MHz 主频和 L2 缓存，老款机型保留 64 MB 应用内存。按 HOME 或合盖时会停用陀螺仪。打包后可运行 `python -B tests/cia_modes.py` 核对成品启动配置，运行 `python -B tests/exit_resources.py` 检查模拟挂起、恢复和退出时的资源释放。跨游戏切换仍需实机验证。
 
 自由探索时用左圆盘移动，十字键转动视角。New 3DS 系列也可以用右侧 C 摇杆控制视角，轻推微调，推到底与十字键同速。也可以在下屏空白处拖动视角。三种转向方式共用镜头灵敏度和上下反转设置。陀螺仪只提供小幅自动回正的画面偏移，关闭「特殊特效」可停用。
 

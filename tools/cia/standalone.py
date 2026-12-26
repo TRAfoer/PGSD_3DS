@@ -149,7 +149,7 @@ def main():
     variant.add_argument("--compact512",action="store_true")
     args=parser.parse_args()
     compact=args.compact or args.compact512
-    version=1045 if args.compact512 else 1026 if compact else 1025
+    version=1046 if args.compact512 else 1026 if compact else 1025
     dest=OUT/"compact512" if args.compact512 else OUT/"compact" if compact else DEST
     elf=dest/"arm/standalone.elf"
     final=dest/"PGSD_3DS_Compact.cia" if compact else FINAL

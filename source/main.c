@@ -845,6 +845,13 @@ static bool can_wait_hand(const App *s)
     }
 }
 
+static void stop_gyro(App *s)
+{
+    /* Keep ownership on failure so cleanup can retry without a second enable. */
+    if (s->gyro_on && R_SUCCEEDED(HIDUSER_DisableGyroscope())) s->gyro_on=false;
+    s->motion=(ViewMotion){0};
+}
+
 static void view_input(App *s,unsigned keys,unsigned ms)
 {
     const StoryFlow *f=&s->story;
@@ -875,9 +882,7 @@ static void view_input(App *s,unsigned keys,unsigned ms)
     active=active && s->menu.prefs.effects;
 #endif
     if (!active || s->gyro_failed) {
-        if (s->gyro_on) HIDUSER_DisableGyroscope();
-        s->gyro_on=false;
-        s->motion=(ViewMotion){0};
+        stop_gyro(s);
         return;
     }
     if (!s->gyro_on) {
@@ -1186,9 +1191,14 @@ static void update(App *s, unsigned dt)
 }
 
 static bool resumed;
-static void lifecycle(APT_HookType event,void *unused)
+static void lifecycle(APT_HookType event,void *data)
 {
-    (void)unused;
+#ifdef PGSD_BATTLE_TOUCH
+    /* HOME may close us without a restore. Release before APT hands over. */
+    if (event == APTHOOK_ONSUSPEND || event == APTHOOK_ONSLEEP) stop_gyro(data);
+#else
+    (void)data;
+#endif
     if (event == APTHOOK_ONRESTORE || event == APTHOOK_ONWAKEUP) resumed = true;
 }
 
@@ -1439,7 +1449,7 @@ static void play(C3D_RenderTarget *left_eye)
     debug_log("PGSD begin seed=%lu linear=%lu vram=%lu\n",(unsigned long)seed,
              (unsigned long)linearSpaceFree(),(unsigned long)vramSpaceFree());
     aptHookCookie hook;
-    aptHook(&hook,lifecycle,NULL);
+    aptHook(&hook,lifecycle,&s);
     u64 prev = svcGetSystemTick(), fraction = 0;
     while (aptMainLoop()) {
         u64 now = svcGetSystemTick();
@@ -1455,9 +1465,8 @@ static void play(C3D_RenderTarget *left_eye)
             battle_touch_reset(&s.touch);
             s.menu_touch=(MenuTouch){0};
             s.dragging_view=false;
-            if (s.gyro_on) HIDUSER_DisableGyroscope();
-            s.gyro_on=s.gyro_failed=false;
-            s.motion=(ViewMotion){0};
+            stop_gyro(&s);
+            s.gyro_failed=false;
             walk_cache=0;
             s.book.press=0;
             gallery.press=0;
@@ -1962,7 +1971,7 @@ static void play(C3D_RenderTarget *left_eye)
     }
     aptUnhook(&hook);
 #ifdef PGSD_BATTLE_TOUCH
-    if (s.gyro_on) HIDUSER_DisableGyroscope();
+    stop_gyro(&s);
 #endif
 #ifdef PGSD_FULL
     entry_end();

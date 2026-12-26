@@ -1,23 +1,6 @@
 /* Emulator-only link wrapper. Dispatch the installed APT callbacks in the
  * SDK's order, including Citro3D's suspend hook. Azahar has no HOME menu. */
-#include <3ds.h>
-
-bool __real_aptMainLoop(void);
-bool aptDspSleep(void);
-void aptDspWakeup(void);
-void aptDspCancel(void);
-
-static void noop(APT_HookType type,void *data) { (void)type; (void)data; }
-
-static void dispatch(APT_HookType type)
-{
-    /* aptHook moves the previous head into the supplied cookie. */
-    aptHookCookie previous;
-    aptHook(&previous,noop,NULL);
-    for (aptHookCookie *it=&previous;it && it->callback;it=it->next)
-        it->callback(type,it->param);
-    aptUnhook(&previous);
-}
+#include "home_hooks.h"
 
 bool __wrap_aptMainLoop(void)
 {
