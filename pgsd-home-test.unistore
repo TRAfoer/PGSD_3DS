@@ -3,9 +3,9 @@
     "title": "PGSD HOME Test (GitHub)",
     "author": "TRAfoer",
     "file": "pgsd-home-test.unistore",
-    "url": "https://raw.githubusercontent.com/TRAfoer/PGSD_3DS/unistore-test/pgsd-home-test.unistore",
-    "version": 4,
-    "revision": 1
+    "url": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@unistore-test/pgsd-home-test.unistore",
+    "version": 3,
+    "revision": 2
   },
   "storeContent": [
     {
@@ -33,7 +33,7 @@
         },
         {
           "type": "downloadFile",
-          "file": "https://raw.githubusercontent.com/TRAfoer/PGSD_3DS/unistore-test/pgsd-3099cf4d68abdbe0.bps",
+          "file": "https://fastly.jsdelivr.net/gh/TRAfoer/PGSD_3DS@368a8c530f840eee33447ceb84ca7c4b8a810ebb/pgsd-3099cf4d68abdbe0.bps",
           "output": "sdmc:/luma/titles/000400000D7A5100/code.bps.part"
         },
         {
