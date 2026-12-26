@@ -1,0 +1,58 @@
+{
+  "storeInfo": {
+    "title": "PGSD HOME Test (GitHub)",
+    "author": "TRAfoer",
+    "file": "pgsd-home-test.unistore",
+    "url": "https://raw.githubusercontent.com/TRAfoer/PGSD_3DS/unistore-test/pgsd-home-test.unistore",
+    "version": 4,
+    "revision": 1
+  },
+  "storeContent": [
+    {
+      "info": {
+        "title": "PGSD 3DS - HOME test",
+        "author": "TRAfoer",
+        "version": "v1.0.21-test.1",
+        "description": "PGSD v1.0.21 CIA only. HOME/sleep gyro test. Requires Luma game patching. Remove before changing the base game.",
+        "console": [
+          "3DS"
+        ],
+        "category": [
+          "game"
+        ],
+        "installed_files": [
+          "sdmc:/luma/titles/000400000D7A5100/code.bps"
+        ],
+        "last_updated": "2026-12-26 at 04:11 (UTC)"
+      },
+      "1 Install": [
+        {
+          "type": "promptMessage",
+          "name": "Install v1.0.21-test.1",
+          "message": "Only for the original PGSD v1.0.21 CIA. Other builds may crash. Back up existing PGSD code patches and remove them first. Install?"
+        },
+        {
+          "type": "downloadFile",
+          "file": "https://raw.githubusercontent.com/TRAfoer/PGSD_3DS/unistore-test/pgsd-3099cf4d68abdbe0.bps",
+          "output": "sdmc:/luma/titles/000400000D7A5100/code.bps.part"
+        },
+        {
+          "type": "move",
+          "old": "sdmc:/luma/titles/000400000D7A5100/code.bps.part",
+          "new": "sdmc:/luma/titles/000400000D7A5100/code.bps"
+        }
+      ],
+      "2 Remove": [
+        {
+          "type": "promptMessage",
+          "name": "Remove v1.0.21-test.1",
+          "message": "Remove PGSD code.bps? Only confirm if it is this test patch."
+        },
+        {
+          "type": "deleteFile",
+          "file": "sdmc:/luma/titles/000400000D7A5100/code.bps"
+        }
+      ]
+    }
+  ]
+}
